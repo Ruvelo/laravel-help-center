@@ -6,6 +6,19 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Optional integration with [ruvelo/laravel-wiki](https://github.com/Ruvelo/laravel-wiki) (suggested, not required). A category can list public wiki pages, chosen one by one or as a whole space, in Manage › Categories or with `HelpCenter::embedWiki()`. They show under the category's articles and in the menu, render in the help center's layout at `/help/categories/{category}/wiki/{page}`, appear in search results and suggestions, take "Was this page helpful?" votes and link back to the wiki (canonical URL included).
+- Only public wiki pages are shown: none while the wiki's routes need sign-in (`wiki.require_public_wiki`), only pages a `public` scope lets through on wiki versions that have one, and only pages listed in the category. `HelpCenter::filterWikiPagesUsing()` narrows them further.
+- Wiki spaces: a space key when the wiki has spaces (an `inSpace` scope), otherwise a hub page and every page it links to.
+- `HelpCenter::wikiPages()`, the `WikiFeedbackReceived` event, a `WikiFeedback` model and a "Wiki pages" section on the editors' feedback screen.
+- `wiki.*` config: `enabled` (`HELP_CENTER_WIKI`), `label`, `link_back`, `search` and `require_public_wiki`.
+- An additive migration: nullable `wiki_pages` and `wiki_space` columns on `{prefix}categories`, and a `{prefix}wiki_feedback` table.
+
+### Changed
+
+- The "Was this helpful?" box moved into `partials/feedback.blade.php`, shared by articles and wiki pages. The article page's markup is unchanged.
+
 ## [1.1.0] - 2026-10-08
 
 ### Added

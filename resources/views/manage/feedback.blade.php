@@ -74,6 +74,43 @@
 
                 {{ $comments->links() }}
             @endif
+
+            @if ($wikiPages->isNotEmpty())
+                <h2 style="font-size: 1.1rem; margin: 2.5rem 0 .75rem">Wiki pages</h2>
+                <div class="hc-table-wrap">
+                    <table class="hc-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Page</th>
+                                <th scope="col" class="num">Yes</th>
+                                <th scope="col" class="num">No</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($wikiPages as $row)
+                                <tr>
+                                    <td>{{ $row->page_slug }}</td>
+                                    <td class="num">{{ (int) $row->yes }}</td>
+                                    <td class="num">{{ (int) $row->no }}</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+                @if ($wikiComments->isNotEmpty())
+                    <div style="max-width: 52rem; margin-top: 1rem">
+                        @foreach ($wikiComments as $feedback)
+                            <div class="hc-comment">
+                                <div class="hc-head">
+                                    <span style="font-weight: 500">{{ $feedback->page_slug }}</span>
+                                    <small class="hc-muted"><time datetime="{{ $feedback->created_at->toIso8601String() }}">{{ $feedback->created_at->diffForHumans() }}</time></small>
+                                </div>
+                                <blockquote>{{ $feedback->comment }}</blockquote>
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
+            @endif
         </main>
     </div>
 @endsection

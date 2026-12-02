@@ -13,7 +13,7 @@ use Ruvelo\HelpCenter\Models\Category;
 
 /**
  * The left-hand menu: categories in order, each with the articles the
- * reader can see. Categories with nothing to read are left out for
+ * reader can see (and the wiki pages it lists, as `wikiPages`). Categories with nothing to read are left out for
  * readers, and kept for editors so they can fill them.
  */
 final class Menu
@@ -31,8 +31,10 @@ final class Menu
                 ->select(['id', 'category_id', 'title', 'slug', 'status', 'position'])])
             ->orderBy('position')
             ->orderBy('name')
-            ->get();
+            ->get()
+            // Wiki pages the category lists (ruvelo/laravel-wiki), if any.
+            ->each(fn (Category $category) => $category->setRelation('wikiPages', WikiPages::for($category)));
 
-        return $editor ? $categories : $categories->filter(fn (Category $category) => $category->articles->isNotEmpty())->values();
+        return $editor ? $categories : $categories->filter(fn (Category $category) => $category->articles->isNotEmpty() || $category->wikiPages->isNotEmpty())->values();
     }
 }

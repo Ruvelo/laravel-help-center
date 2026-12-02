@@ -39,6 +39,15 @@
                             <input id="hc-cat-{{ $category->id }}-name" type="text" name="name" value="{{ $category->name }}" required maxlength="120">
                             <label class="hc-sr" for="hc-cat-{{ $category->id }}-description">Description of {{ $category->name }}</label>
                             <textarea id="hc-cat-{{ $category->id }}-description" name="description" maxlength="300" placeholder="One line about what's in here">{{ $category->description }}</textarea>
+                            @if ($wikiInstalled)
+                                <details class="hc-cat-wiki" style="grid-column: 1 / -1" @if ($category->hasWiki()) open @endif>
+                                    <summary>Wiki pages @if ($category->hasWiki())<span class="hc-muted">({{ count($category->wiki_pages ?? []) }}{{ $category->wiki_space ? ' + space “'.$category->wiki_space.'”' : '' }})</span>@endif</summary>
+                                    <label for="hc-cat-{{ $category->id }}-wiki-pages">Wiki pages to list here, one title or slug per line</label>
+                                    <textarea id="hc-cat-{{ $category->id }}-wiki-pages" name="wiki_pages" maxlength="5000" placeholder="Refund policy">{{ implode("\n", $category->wiki_pages ?? []) }}</textarea>
+                                    <label for="hc-cat-{{ $category->id }}-wiki-space">Whole wiki space <span class="hc-muted">(optional: with this wiki version, a hub page whose links are included)</span></label>
+                                    <input id="hc-cat-{{ $category->id }}-wiki-space" type="text" name="wiki_space" value="{{ $category->wiki_space }}" maxlength="190">
+                                </details>
+                            @endif
                         </form>
                         <div class="hc-cat-tools">
                             <button type="submit" form="hc-cat-{{ $category->id }}" class="hc-btn--small">Save</button>

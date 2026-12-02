@@ -12,6 +12,7 @@ use Illuminate\Routing\Controller;
 use Ruvelo\HelpCenter\Models\Article;
 use Ruvelo\HelpCenter\Support\Menu;
 use Ruvelo\HelpCenter\Support\Snippet;
+use Ruvelo\HelpCenter\Support\WikiPages;
 use Symfony\Component\HttpFoundation\Response;
 
 class SearchController extends Controller
@@ -21,7 +22,7 @@ class SearchController extends Controller
         $query = self::query($request);
 
         if ($query === '') {
-            return response()->view('help::search', ['query' => '', 'articles' => null, 'menu' => Menu::for($request->user())]);
+            return response()->view('help::search', ['query' => '', 'articles' => null, 'wikiHits' => collect(), 'menu' => Menu::for($request->user())]);
         }
 
         // An exact title goes straight to the article.
@@ -34,7 +35,10 @@ class SearchController extends Controller
             ->paginate(config('help-center.per_page', 20))
             ->withQueryString();
 
-        return response()->view('help::search', ['query' => $query, 'articles' => $articles, 'menu' => Menu::for($request->user())]);
+        // Wiki pages listed in categories (ruvelo/laravel-wiki), on the first page.
+        $wikiHits = $articles->onFirstPage() ? WikiPages::search($query, 10) : collect();
+
+        return response()->view('help::search', ['query' => $query, 'articles' => $articles, 'wikiHits' => $wikiHits, 'menu' => Menu::for($request->user())]);
     }
 
     /**
@@ -45,6 +49,7 @@ class SearchController extends Controller
         $query = self::query($request);
 
         $articles = mb_strlen($query) < 2 ? collect() : $this->results($request, $query)->limit(6)->get();
+        $wiki = mb_strlen($query) < 2 || $articles->count() >= 6 ? collect() : WikiPages::search($query, 6 - $articles->count());
 
         return response()->json([
             'query' => $query,
@@ -54,7 +59,14 @@ class SearchController extends Controller
                 'url' => route('help.articles.show', $article),
                 'category' => $article->category?->name,
                 'snippet_html' => Snippet::for($article, $query),
-            ])->values(),
+            ])->concat($wiki->map(fn (array $hit) => [
+                'title' => $hit['page']->title,
+                'title_html' => Snippet::highlight($hit['page']->title, $query),
+                'url' => route('help.wiki.show', [$hit['category'], $hit['page']->slug]),
+                'category' => $hit['category']->name,
+                'snippet_html' => Snippet::highlight(Snippet::around($hit['page']->plainText(), $query), $query),
+                'source' => 'wiki',
+            ]))->values(),
             'all_url' => route('help.search', ['q' => $query, 'all' => 1]),
         ]);
     }

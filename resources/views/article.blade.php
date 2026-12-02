@@ -45,37 +45,7 @@
                 </div>
             </article>
 
-            <section class="hc-feedback" id="feedback" data-state="{{ $feedbackState }}" data-article="{{ $article->slug }}" aria-live="polite">
-                <div class="hc-fb-ask">
-                    <form method="post" action="{{ route('help.articles.feedback', $article) }}">
-                        @csrf
-                        <h2>Was this article helpful?</h2>
-                        <div class="hc-fb-buttons">
-                            <button type="submit" name="helpful" value="1" class="hc-btn--quiet">Yes</button>
-                            <button type="submit" name="helpful" value="0" class="hc-btn--quiet">No</button>
-                        </div>
-                    </form>
-                </div>
-                <div class="hc-fb-yes">
-                    <p class="hc-thanks" tabindex="-1">Thanks! Glad it helped.</p>
-                </div>
-                <div class="hc-fb-no">
-                    <form method="post" action="{{ route('help.articles.feedback', $article) }}">
-                        @csrf
-                        <input type="hidden" name="helpful" value="0">
-                        <h2>Sorry about that. What were you looking for?</h2>
-                        <label for="hc-feedback-comment">Tell us what was missing or unclear <span class="hc-muted">(optional)</span></label>
-                        <textarea id="hc-feedback-comment" name="comment" maxlength="500" rows="3" placeholder="I wanted to know how to…"></textarea>
-                        @error('comment') <p class="hc-error">{{ $message }}</p> @enderror
-                        <div class="hc-row">
-                            <button type="submit">Send feedback</button>
-                        </div>
-                    </form>
-                </div>
-                <div class="hc-fb-done">
-                    <p class="hc-thanks" tabindex="-1">Thanks for telling us. We'll use it to improve this article.</p>
-                </div>
-            </section>
+            @include('help::partials.feedback', ['action' => route('help.articles.feedback', $article), 'key' => $article->slug, 'state' => $feedbackState, 'noun' => 'article'])
 
             @if ($related->isNotEmpty())
                 <aside class="hc-related" aria-labelledby="hc-related-title">

@@ -19,6 +19,8 @@ use Ruvelo\HelpCenter\Exceptions\InvalidTitle;
 use Ruvelo\HelpCenter\Markdown\Renderer;
 use Ruvelo\HelpCenter\Models\Article;
 use Ruvelo\HelpCenter\Models\Category;
+use Ruvelo\HelpCenter\Support\WikiPages;
+use Ruvelo\Wiki\Models\Page;
 
 /**
  * The help center's public PHP API.
@@ -27,6 +29,7 @@ use Ruvelo\HelpCenter\Models\Category;
  *     HelpCenter::publish('Download an invoice', $markdown, 'billing-invoices');
  *     HelpCenter::article('download-an-invoice')?->html();
  *     HelpCenter::search('refund')->limit(5)->get();
+ *     HelpCenter::embedWiki('billing', pages: ['Refund policy']); // with ruvelo/laravel-wiki
  */
 final class HelpCenter
 {
@@ -141,6 +144,52 @@ final class HelpCenter
     }
 
     /**
+     * List wiki pages (ruvelo/laravel-wiki) in a category: they show under
+     * its articles, in the help center's look. Give page titles or slugs,
+     * and/or a wiki space to include whole (with laravel-wiki 1.x, which has
+     * no spaces, a hub page: it and every page it links to). Passing null
+     * leaves that setting alone; an empty list or '' clears it.
+     *
+     * @param  Category|string  $category  a category, its slug or name
+     * @param  list<string>|null  $pages
+     *
+     * @throws CategoryNotFound
+     */
+    public static function embedWiki(Category|string $category, ?array $pages = null, ?string $space = null): Category
+    {
+        $changes = array_filter(['wiki_pages' => $pages, 'wiki_space' => $space], fn ($value) => $value !== null);
+
+        return self::resolveCategory($category)->commit($changes);
+    }
+
+    /**
+     * The public wiki pages a category lists, in order. Empty when the wiki
+     * isn't installed.
+     *
+     * @param  Category|string  $category  a category, its slug or name
+     * @return \Illuminate\Support\Collection<int, Page>
+     *
+     * @throws CategoryNotFound
+     */
+    public static function wikiPages(Category|string $category): \Illuminate\Support\Collection
+    {
+        return WikiPages::for(self::resolveCategory($category));
+    }
+
+    /**
+     * Narrow which wiki pages the help center may show, on top of the
+     * wiki's own rules. Call it from a service provider's boot method.
+     *
+     *     HelpCenter::filterWikiPagesUsing(fn (Builder $pages) => $pages->where('slug', 'not like', 'internal-%'));
+     *
+     * @param  Closure(Builder<Page>): void  $filter
+     */
+    public static function filterWikiPagesUsing(Closure $filter): void
+    {
+        WikiPages::filter($filter);
+    }
+
+    /**
      * Markdown to safe HTML, with [[article links]] resolved.
      */
     public static function render(string $markdown): string
@@ -200,6 +249,7 @@ final class HelpCenter
     {
         self::$markdownExtenders = [];
         app(Renderer::class)->reset();
+        WikiPages::flush();
     }
 
     private static function findCategory(string $slugOrName): ?Category

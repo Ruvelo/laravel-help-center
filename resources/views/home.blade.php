@@ -43,7 +43,8 @@
                                 @if ($category->description)
                                     <span class="hc-card-text">{{ $category->description }}</span>
                                 @endif
-                                <span class="hc-card-count">{{ $category->published_articles_count }} {{ \Illuminate\Support\Str::plural('article', $category->published_articles_count) }}</span>
+                                @php($count = $category->published_articles_count + ($category->wiki_pages_count ?? 0))
+                                <span class="hc-card-count">{{ $count }} {{ \Illuminate\Support\Str::plural(($category->wiki_pages_count ?? 0) > 0 ? 'page' : 'article', $count) }}</span>
                             </a>
                         </li>
                     @endforeach
