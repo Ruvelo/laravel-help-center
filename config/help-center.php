@@ -154,6 +154,33 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Wiki pages (optional: needs ruvelo/laravel-wiki)
+    |--------------------------------------------------------------------------
+    |
+    | With `composer require ruvelo/laravel-wiki`, a category can also list
+    | pages from your wiki: pick them in Manage > Categories, or call
+    | HelpCenter::embedWiki('billing', pages: ['Refund policy']). They are
+    | read in the help center's look, found by its search, take "Was this
+    | helpful?" votes and link back to the wiki. Without the wiki installed
+    | (or with `enabled` off) nothing changes.
+    |
+    | Only public pages are shown: if the wiki's own routes need a signed-in
+    | user (an `auth` middleware in config/wiki.php), no wiki page is shown
+    | here, so the help center can never leak a private wiki. Set
+    | `require_public_wiki` to false if your help center is private too.
+    |
+    */
+
+    'wiki' => [
+        'enabled' => (bool) env('HELP_CENTER_WIKI', true),
+        'label' => 'From the wiki',
+        'link_back' => true,
+        'search' => true,
+        'require_public_wiki' => true,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Markdown
     |--------------------------------------------------------------------------
     |
@@ -173,8 +200,8 @@ return [
     | Storage
     |--------------------------------------------------------------------------
     |
-    | Three tables: {prefix}categories, {prefix}articles and
-    | {prefix}feedback. Set `run_migrations` to false if you publish the
+    | Four tables: {prefix}categories, {prefix}articles, {prefix}feedback
+    | and {prefix}wiki_feedback. Set `run_migrations` to false if you publish the
     | migration and run it yourself.
     |
     */

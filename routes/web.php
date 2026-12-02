@@ -9,6 +9,7 @@ use Ruvelo\HelpCenter\Http\Controllers\HomeController;
 use Ruvelo\HelpCenter\Http\Controllers\Manage;
 use Ruvelo\HelpCenter\Http\Controllers\SearchController;
 use Ruvelo\HelpCenter\Http\Controllers\SitemapController;
+use Ruvelo\HelpCenter\Http\Controllers\WikiPageController;
 use Ruvelo\HelpCenter\Http\Middleware\AuthorizeEditing;
 
 Route::group([
@@ -25,6 +26,12 @@ Route::group([
     Route::get('/articles/{article}', [ArticleController::class, 'show'])->name('articles.show');
     Route::post('/articles/{article}/feedback', [ArticleController::class, 'feedback'])
         ->middleware('throttle:help-center-feedback')->name('articles.feedback');
+
+    // Wiki pages listed in a category (ruvelo/laravel-wiki, optional: 404 without it).
+    Route::get('/categories/{category}/wiki/{page}', [WikiPageController::class, 'show'])
+        ->where('page', '[^/]+')->name('wiki.show');
+    Route::post('/categories/{category}/wiki/{page}/feedback', [WikiPageController::class, 'feedback'])
+        ->where('page', '[^/]+')->middleware('throttle:help-center-feedback')->name('wiki.feedback');
 
     Route::prefix('manage')->as('manage.')
         ->middleware([...config('help-center.manage_middleware', []), AuthorizeEditing::class])

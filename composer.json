@@ -30,10 +30,12 @@
         "laravel/mcp": "^1.0",
         "laravel/pint": "^1.32",
         "orchestra/testbench": "^10.0|^11.0",
-        "phpunit/phpunit": "^11.5|^12.0"
+        "phpunit/phpunit": "^11.5|^12.0",
+        "ruvelo/laravel-wiki": "^1.2"
     },
     "suggest": {
-        "laravel/mcp": "Serve the help center to AI agents and support chatbots over MCP (^1.0)."
+        "laravel/mcp": "Serve the help center to AI agents and support chatbots over MCP (^1.0).",
+        "ruvelo/laravel-wiki": "List public wiki pages in help center categories: searchable, rated and linked back to the wiki (^1.2)."
     },
     "autoload": {
         "psr-4": {

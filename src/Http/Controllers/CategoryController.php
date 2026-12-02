@@ -9,6 +9,7 @@ use Illuminate\Routing\Controller;
 use Ruvelo\HelpCenter\Models\Article;
 use Ruvelo\HelpCenter\Models\Category;
 use Ruvelo\HelpCenter\Support\Menu;
+use Ruvelo\HelpCenter\Support\WikiPages;
 use Symfony\Component\HttpFoundation\Response;
 
 class CategoryController extends Controller
@@ -24,6 +25,7 @@ class CategoryController extends Controller
         return response()->view('help::category', [
             'category' => $category,
             'articles' => $articles,
+            'wikiPages' => WikiPages::for($category),
             'menu' => Menu::for($request->user()),
         ]);
     }

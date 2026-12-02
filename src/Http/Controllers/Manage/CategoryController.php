@@ -12,6 +12,7 @@ use Ruvelo\HelpCenter\Exceptions\CategoryAlreadyExists;
 use Ruvelo\HelpCenter\Exceptions\CategoryNotEmpty;
 use Ruvelo\HelpCenter\Exceptions\InvalidTitle;
 use Ruvelo\HelpCenter\Models\Category;
+use Ruvelo\Wiki\Models\Page;
 use Symfony\Component\HttpFoundation\Response;
 
 class CategoryController extends Controller
@@ -20,6 +21,7 @@ class CategoryController extends Controller
     {
         return response()->view('help::manage.categories', [
             'categories' => Category::query()->withCount('articles')->orderBy('position')->orderBy('name')->get(),
+            'wikiInstalled' => class_exists(Page::class),
         ]);
     }
 
@@ -64,7 +66,7 @@ class CategoryController extends Controller
     }
 
     /**
-     * @return array{name: string, icon: string|null, description: string|null}
+     * @return array<string, string|null>
      */
     private function validated(Request $request): array
     {
@@ -72,12 +74,23 @@ class CategoryController extends Controller
             'name' => ['required', 'string', 'max:120'],
             'icon' => ['nullable', 'string', 'max:16'],
             'description' => ['nullable', 'string', 'max:300'],
+            'wiki_pages' => ['nullable', 'string', 'max:5000'],
+            'wiki_space' => ['nullable', 'string', 'max:190'],
         ]);
 
-        return [
+        $changes = [
             'name' => (string) $data['name'],
             'icon' => isset($data['icon']) ? (string) $data['icon'] : null,
             'description' => isset($data['description']) ? (string) $data['description'] : null,
         ];
+
+        // Only forms that show the wiki fields (ruvelo/laravel-wiki installed) change them.
+        foreach (['wiki_pages', 'wiki_space'] as $key) {
+            if ($request->has($key)) {
+                $changes[$key] = isset($data[$key]) ? (string) $data[$key] : '';
+            }
+        }
+
+        return $changes;
     }
 }

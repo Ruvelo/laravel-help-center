@@ -15,6 +15,7 @@ use Ruvelo\HelpCenter\HelpCenterServiceProvider;
 use Ruvelo\HelpCenter\Models\Article;
 use Ruvelo\HelpCenter\Models\Category;
 use Ruvelo\HelpCenter\Tests\Fixtures\User;
+use Ruvelo\Wiki\WikiServiceProvider;
 
 abstract class TestCase extends Orchestra
 {
@@ -26,6 +27,8 @@ abstract class TestCase extends Orchestra
             // Optional: laravel/mcp is a dev dependency, not a requirement.
             ...(class_exists(McpServiceProvider::class) ? [McpServiceProvider::class] : []),
             HelpCenterServiceProvider::class,
+            // Optional too: ruvelo/laravel-wiki, for the wiki integration.
+            ...(class_exists(WikiServiceProvider::class) ? [WikiServiceProvider::class] : []),
         ];
     }
 

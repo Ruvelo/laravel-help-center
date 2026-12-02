@@ -8,12 +8,15 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Ruvelo\HelpCenter\Database\Factories\CategoryFactory;
 use Ruvelo\HelpCenter\Events\CategoryDeleted;
 use Ruvelo\HelpCenter\Events\CategorySaved;
 use Ruvelo\HelpCenter\Exceptions\CategoryAlreadyExists;
 use Ruvelo\HelpCenter\Exceptions\CategoryNotEmpty;
 use Ruvelo\HelpCenter\Exceptions\InvalidTitle;
+use Ruvelo\HelpCenter\Support\WikiPages;
+use Ruvelo\Wiki\Models\Page;
 
 /**
  * @property int $id
@@ -22,17 +25,21 @@ use Ruvelo\HelpCenter\Exceptions\InvalidTitle;
  * @property string|null $icon
  * @property string|null $description
  * @property int $position
+ * @property list<string>|null $wiki_pages slugs of wiki pages listed here
+ * @property string|null $wiki_space a wiki space (or hub page) listed here
  * @property Carbon $created_at
  * @property Carbon $updated_at
  * @property int|null $published_articles_count
  * @property int|null $articles_count
+ * @property int|null $wiki_pages_count
+ * @property-read Collection<int, Page> $wikiPages set by the menu
  */
 class Category extends Model
 {
     /** @use HasFactory<CategoryFactory> */
     use HasFactory;
 
-    private const EDITABLE = ['name', 'slug', 'icon', 'description', 'position'];
+    private const EDITABLE = ['name', 'slug', 'icon', 'description', 'position', 'wiki_pages', 'wiki_space'];
 
     protected $guarded = ['id'];
 
@@ -40,7 +47,7 @@ class Category extends Model
 
     protected function casts(): array
     {
-        return ['position' => 'integer'];
+        return ['position' => 'integer', 'wiki_pages' => 'array'];
     }
 
     protected static function newFactory(): CategoryFactory
@@ -67,9 +74,18 @@ class Category extends Model
     }
 
     /**
+     * Whether the category lists pages from the wiki (ruvelo/laravel-wiki).
+     */
+    public function hasWiki(): bool
+    {
+        return ($this->wiki_pages ?? []) !== [] || $this->wiki_space !== null;
+    }
+
+    /**
      * Create or change the category: the one write path. Pass any of name,
-     * icon, description and position (and slug, when creating). Renaming
-     * keeps the slug, so links keep working.
+     * icon, description, position, wiki_pages and wiki_space (and slug, when
+     * creating). Renaming keeps the slug, so links keep working. Wiki pages
+     * may be given as titles or slugs, a list or one per line.
      *
      * @param  array<string, mixed>  $changes
      *
@@ -93,7 +109,12 @@ class Category extends Model
             $changes['name'] = $name;
         }
 
-        foreach (['icon', 'description'] as $key) {
+        if (array_key_exists('wiki_pages', $changes)) {
+            $slugs = WikiPages::slugs($changes['wiki_pages']);
+            $changes['wiki_pages'] = $slugs === [] ? null : $slugs;
+        }
+
+        foreach (['icon', 'description', 'wiki_space'] as $key) {
             if (array_key_exists($key, $changes)) {
                 $value = trim(self::text($changes[$key]));
                 $changes[$key] = $value === '' ? null : $value;

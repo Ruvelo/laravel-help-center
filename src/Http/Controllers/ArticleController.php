@@ -11,6 +11,7 @@ use Illuminate\Routing\Controller;
 use Ruvelo\HelpCenter\HelpCenter;
 use Ruvelo\HelpCenter\Models\Article;
 use Ruvelo\HelpCenter\Models\Feedback;
+use Ruvelo\HelpCenter\Models\WikiFeedback;
 use Ruvelo\HelpCenter\Support\Menu;
 use Ruvelo\HelpCenter\Support\Outline;
 use Ruvelo\HelpCenter\Support\Visitor;
@@ -44,7 +45,7 @@ class ArticleController extends Controller
             'outline' => Outline::of($html),
             'menu' => Menu::for($request->user()),
             'related' => $related,
-            'feedbackState' => self::state($visitor === null ? null : $article->feedbackFrom($visitor)),
+            'feedbackState' => self::stateOf($visitor === null ? null : $article->feedbackFrom($visitor)),
         ]);
     }
 
@@ -62,7 +63,7 @@ class ArticleController extends Controller
         ]);
 
         $feedback = $article->recordFeedback(Visitor::get($request), (bool) $data['helpful'], $data['comment'] ?? null);
-        $state = self::state($feedback);
+        $state = self::stateOf($feedback);
 
         if ($request->expectsJson()) {
             return response()->json(['state' => $state]);
@@ -75,8 +76,10 @@ class ArticleController extends Controller
     /**
      * Where the visitor is in the feedback box: not voted yet ("ask"), said
      * yes ("yes"), said no and may add a comment ("no"), or all done.
+     *
+     * @internal
      */
-    private static function state(?Feedback $feedback): string
+    public static function stateOf(Feedback|WikiFeedback|null $feedback): string
     {
         return match (true) {
             $feedback === null => 'ask',

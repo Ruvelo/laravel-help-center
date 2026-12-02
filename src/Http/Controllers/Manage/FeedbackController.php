@@ -9,11 +9,13 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Ruvelo\HelpCenter\Models\Article;
 use Ruvelo\HelpCenter\Models\Feedback;
+use Ruvelo\HelpCenter\Models\WikiFeedback;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
  * What readers said: the articles with the most "No" votes, and the
- * comments left with them, newest first.
+ * comments left with them, newest first. Then the same for wiki pages
+ * shown in the help center.
  */
 class FeedbackController extends Controller
 {
@@ -38,10 +40,30 @@ class FeedbackController extends Controller
             ->limit(8)
             ->get(['id', 'title', 'slug', 'helpful_count', 'not_helpful_count']);
 
+        // Votes on wiki pages shown in the help center (ruvelo/laravel-wiki).
+        $wikiPages = $article !== null ? collect() : WikiFeedback::query()
+            ->selectRaw('page_slug, sum(case when helpful then 1 else 0 end) as yes, sum(case when helpful then 0 else 1 end) as no, max(created_at) as last_at')
+            ->groupBy('page_slug')
+            ->orderByDesc('no')
+            ->orderBy('page_slug')
+            ->limit(8)
+            ->toBase()
+            ->get();
+
+        $wikiComments = $article !== null ? collect() : WikiFeedback::query()
+            ->where('helpful', false)
+            ->whereNotNull('comment')
+            ->latest()
+            ->orderByDesc('id')
+            ->limit(10)
+            ->get();
+
         return response()->view('help::manage.feedback', [
             'comments' => $comments,
             'leastHelpful' => $leastHelpful,
             'article' => $article,
+            'wikiPages' => $wikiPages,
+            'wikiComments' => $wikiComments,
         ]);
     }
 }

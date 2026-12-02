@@ -33,6 +33,10 @@ $article->commit(['body' => $markdown, 'status' => Article::PUBLISHED], basedOn:
 
 Do not call `Article::create()`, `update()`, `save()` or `DB::table('help_articles')` for content changes: they skip validation, versioning and events. Slugs are set once from the title; renaming keeps the URL, so do not edit slugs.
 
+### Wiki pages (optional, ruvelo/laravel-wiki)
+
+When `ruvelo/laravel-wiki` is installed, categories can list public wiki pages: `HelpCenter::embedWiki('billing', pages: ['Refund policy'], space: null)` and `HelpCenter::wikiPages('billing')`. They are served at `route('help.wiki.show', [$category, $page->slug])`. Never query wiki pages directly for help center screens: `wikiPages()` applies the public-only rules. Narrow them with `HelpCenter::filterWikiPagesUsing(fn (Builder $pages) => ...)`.
+
 ### Events and exceptions
 
 Listen for `ArticleUpdated` (every save; `$created`, `$changed`), `ArticlePublished`, `ArticleDeleted`, `FeedbackReceived`, `CategorySaved` and `CategoryDeleted`, all in `Ruvelo\HelpCenter\Events`. Exceptions extend `Ruvelo\HelpCenter\Exceptions\HelpCenterException`: `InvalidTitle`, `InvalidStatus`, `ArticleAlreadyExists`, `CategoryAlreadyExists`, `CategoryNotFound`, `CategoryNotEmpty` and `EditConflict`.

@@ -29,8 +29,9 @@
                 <p class="hc-lede">{{ $category->description }}</p>
             @endif
 
-            @if ($articles->isEmpty())
+            @if ($articles->isEmpty() && $wikiPages->isEmpty())
                 <p class="hc-empty" style="margin-top: 2rem">No articles here yet.</p>
+            @elseif ($articles->isEmpty())
             @else
                 <ul class="hc-list" style="margin-top: 2rem">
                     @foreach ($articles as $article)
@@ -41,6 +42,20 @@
                         </li>
                     @endforeach
                 </ul>
+            @endif
+
+            @if ($wikiPages->isNotEmpty())
+                <section aria-labelledby="hc-wiki-pages" style="margin-top: 2rem">
+                    <h2 id="hc-wiki-pages" style="font-size: 1.1rem">{{ config('help-center.wiki.label', 'From the wiki') }}</h2>
+                    <ul class="hc-list">
+                        @foreach ($wikiPages as $wikiPage)
+                            <li>
+                                <a href="{{ route('help.wiki.show', [$category, $wikiPage->slug]) }}">{{ $wikiPage->title }}</a>
+                                <span class="hc-list-text">{{ \Illuminate\Support\Str::limit($wikiPage->plainText(), 160, '…', preserveWords: true) }}</span>
+                            </li>
+                        @endforeach
+                    </ul>
+                </section>
             @endif
 
             @include('help::partials.contact')

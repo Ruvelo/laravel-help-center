@@ -10,6 +10,7 @@ use Illuminate\Routing\Controller;
 use Ruvelo\HelpCenter\HelpCenter;
 use Ruvelo\HelpCenter\Models\Article;
 use Ruvelo\HelpCenter\Models\Category;
+use Ruvelo\HelpCenter\Support\WikiPages;
 use Symfony\Component\HttpFoundation\Response;
 
 class HomeController extends Controller
@@ -23,7 +24,8 @@ class HomeController extends Controller
             ->orderBy('position')
             ->orderBy('name')
             ->get()
-            ->when(! $editor, fn ($categories) => $categories->filter(fn (Category $category) => $category->published_articles_count > 0)->values());
+            ->each(fn (Category $category) => $category->setAttribute('wiki_pages_count', WikiPages::for($category)->count()))
+            ->when(! $editor, fn ($categories) => $categories->filter(fn (Category $category) => $category->published_articles_count + $category->wiki_pages_count > 0)->values());
 
         $limit = (int) config('help-center.popular', 6);
         $popular = $limit > 0
