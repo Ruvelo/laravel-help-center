@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-03
+
 ### Added
 
 - Optional integration with [ruvelo/laravel-wiki](https://github.com/Ruvelo/laravel-wiki) (suggested, not required). A category can list public wiki pages, chosen one by one or as a whole space, in Manage › Categories or with `HelpCenter::embedWiki()`. They show under the category's articles and in the menu, render in the help center's layout at `/help/categories/{category}/wiki/{page}`, appear in search results and suggestions, take "Was this page helpful?" votes and link back to the wiki (canonical URL included).
@@ -55,6 +57,7 @@ First release.
 - Renders standalone or inside the host app's layout (`layout` and `section` config), with styles scoped under `.hc`.
 - Ruvelo house style UI: light and dark, no build step, themable through `--help-*` CSS variables.
 
-[Unreleased]: https://github.com/Ruvelo/laravel-help-center/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/Ruvelo/laravel-help-center/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/Ruvelo/laravel-help-center/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/Ruvelo/laravel-help-center/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/Ruvelo/laravel-help-center/releases/tag/v1.0.0
