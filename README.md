@@ -19,17 +19,53 @@
 
 # Laravel Help Center
 
-**A public help center for your Laravel app.** FAQ and knowledge base articles in categories, instant search, "Was this article helpful?", and an editor your support team will actually use. It runs on your database, with no frontend build step and no extra services.
+A public help center for your Laravel app: FAQ and knowledge base articles in categories, with instant search and "Was this article helpful?".
+
+## Quick start
 
 ```
 composer require ruvelo/laravel-help-center
 php artisan migrate
 ```
 
-Then open `/help`, and [let your support team in](#who-can-edit) to write the first article. Or click around the [live demo](https://ruvelo.github.io/laravel-help-center/) first.
+Say who may write articles, for example in your `AppServiceProvider`:
 
-It's the customer-facing sibling of [ruvelo/laravel-wiki](https://github.com/Ruvelo/laravel-wiki), which is for your team. Install both and a help center category can [include pages from the wiki](#integrations): searchable, rated and in the help center's look.
+```php
+use Illuminate\Support\Facades\Gate;
 
+Gate::define('help-center-edit', fn ($user) => $user->is_support);
+```
+
+Then open `/help`, sign in as one of them and click **Manage** to write the first article.
+
+That's it. Anyone can read; only people who pass the gate can edit. It runs on your database, with no frontend build step and no extra services. Want a look first? Click around the [live demo](https://ruvelo.github.io/laravel-help-center/).
+
+## What you get
+
+- Articles in categories, written in Markdown with a live preview; drafts stay private until you publish.
+- Search with suggestions as you type and highlighted matches.
+- Docs-style article pages: a menu, breadcrumbs and an "On this page" outline.
+- "Was this article helpful?", with an optional comment after a "No".
+- An editor area with views and the helpful share of each article.
+- `<x-help::articles>` to show the right articles inside your own pages.
+- SEO basics: titles, descriptions, canonical URLs and a sitemap.
+- Light and dark mode, readable on a phone, safe to render.
+
+## Optional features
+
+All of these are off by default.
+
+### Wiki pages
+
+It's the customer-facing sibling of [ruvelo/laravel-wiki](https://github.com/Ruvelo/laravel-wiki), which is for your team. Install both and a category can list public wiki pages: searchable, rated and in the help center's look. Off until you install the wiki and pick pages for a category under **Manage › Categories**. [Details](#integrations).
+
+### AI agents (MCP server)
+
+Lets support assistants and chatbots search and quote your articles, and editors' agents draft them. Off by default: `composer require laravel/mcp` and set `HELP_CENTER_MCP=true`. [Details](#use-it-from-ai-agents).
+
+### JSON API for apps
+
+Articles, categories and search over JSON, for React, Vue and Inertia. Off by default: set `HELP_CENTER_API=true`. [Details](#json-api).
 ## A quick tour
 
 <img src="art/screenshot-home.png" alt="The help center home: a big search box asking How can we help?, popular articles, and cards for each category with an icon, a description and an article count">
@@ -67,7 +103,9 @@ It's the customer-facing sibling of [ruvelo/laravel-wiki](https://github.com/Ruv
   </tr>
 </table>
 
-## Features
+<a id="features"></a>
+
+## Full feature list
 
 - **Search that helps**: suggestions as you type, every word matched across titles and text, highlighted snippets, and an exact title jumps straight to the article. Without JavaScript it's an ordinary search form.
 - **Categories** with an emoji icon, a description and their own order; **articles** with a title, a Markdown body, an excerpt, a status and a position in their category.
@@ -88,14 +126,6 @@ It's the customer-facing sibling of [ruvelo/laravel-wiki](https://github.com/Ruv
 - **Safe to render**: raw HTML in articles is escaped and `javascript:` links are dropped.
 - **Light and dark mode**, readable at phone width, and keyboard friendly.
 
-## Requirements
-
-- PHP 8.3+
-- Laravel 12 or 13
-- Any database Laravel supports (tested on SQLite; plain SQL that also suits MySQL, MariaDB and Postgres)
-- Optional: [`laravel/mcp`](https://github.com/laravel/mcp) ^1.0 for the [MCP server](#use-it-from-ai-agents)
-- Optional: [`ruvelo/laravel-wiki`](https://github.com/Ruvelo/laravel-wiki) ^1.2 to [show wiki pages in the help center](#integrations)
-
 ## Who can edit
 
 **Anyone can read; no one can edit until you say who.** Define a `help-center-edit` gate, for example in your `AppServiceProvider`:
@@ -113,51 +143,6 @@ To make the whole help center private, wrap every route in `auth` through the co
 ```php
 'middleware' => ['web', 'auth'],
 ```
-
-## Configuration
-
-Publish the config file if you want to change the defaults:
-
-```
-php artisan vendor:publish --tag=help-center-config
-```
-
-| Key | Default | |
-|---|---|---|
-| `name` | `Help Center` (`HELP_CENTER_NAME`) | Shown in the header, page titles and breadcrumbs |
-| `path` | `help` (`HELP_CENTER_PATH`) | URL prefix |
-| `domain` | `null` | Serve the help center on its own (sub)domain, like `help.example.com` |
-| `middleware` | `['web']` | Applied to every route |
-| `manage_middleware` | `[]` | Extra middleware for the editor (the gate is always checked) |
-| `layout` | `null` | A view name to render inside your app's layout instead of the help center's own page |
-| `section` | `content` | The section of your layout the help center fills |
-| `contact.url` / `contact.email` | `null` (`HELP_CENTER_CONTACT_URL` / `_EMAIL`) | Where "Still need help?" sends people; with neither, the box is hidden |
-| `contact.label` / `contact.text` | `Contact us`, one sentence | The box's button and line of text |
-| `app.label` / `app.url` | `null` | A link back to your product in the header |
-| `headline` | `How can we help?` | The home page heading |
-| `popular` | `6` | Popular articles on the home page; `0` hides them |
-| `feedback.per_minute` | `20` | Votes and comments per visitor per minute |
-| `table_prefix` | `help_` | Tables are `{prefix}categories`, `{prefix}articles`, `{prefix}feedback` and `{prefix}wiki_feedback` |
-| `run_migrations` | `true` | Set to `false` if you publish and manage the migration yourself (`--tag=help-center-migrations`) |
-| `per_page` | `20` | Page size for lists and search |
-| `routes` | `true` | Set to `false` to register routes yourself (copy `routes/web.php`) |
-| `api.enabled` | `false` (`HELP_CENTER_API`) | Turn on the JSON API |
-| `api.prefix` | `api/help` | Where the JSON API lives |
-| `api.middleware` | `['api']` | Applied to every API route; reads are public |
-| `api.write_middleware` | `['auth:sanctum']` | Added to API writes, on top of the gate |
-| `mcp.enabled` | `false` (`HELP_CENTER_MCP`) | Turn on the [MCP server](#use-it-from-ai-agents); needs `laravel/mcp` |
-| `mcp.path` | `mcp/help` | The MCP endpoint; `null` for stdio only |
-| `mcp.middleware` | `['api', 'auth:sanctum']` | Guards the endpoint. `['api', 'throttle:60,1']` makes it public (published articles only) |
-| `mcp.local` | `false` | Also serve over stdio: `php artisan mcp:start help-center` |
-| `mcp.allow_writes` | `false` (`HELP_CENTER_MCP_WRITES`) | Offer `write_article` to editors (the gate is always checked) |
-| `mcp.server` | `HelpCenterServer::class` | Your subclass, to add tools of your own |
-| `wiki.enabled` | `true` (`HELP_CENTER_WIKI`) | Show wiki pages listed in categories. Does nothing unless `ruvelo/laravel-wiki` is installed |
-| `wiki.label` | `From the wiki` | The heading over wiki pages in a category and in search results, and their chip |
-| `wiki.link_back` | `true` | A "View in the wiki" link on each page, and a canonical URL pointing at the wiki |
-| `wiki.search` | `true` | Include listed wiki pages in search results and suggestions |
-| `wiki.require_public_wiki` | `true` | Show no wiki page at all while the wiki's own `middleware` needs a signed-in user (`auth…`). Set to `false` if the help center is private too |
-| `markdown.extensions` | `[]` | Extra CommonMark extensions |
-| `markdown.options` | `[]` | CommonMark options, merged over the defaults |
 
 ## Making it look like your app
 
@@ -190,6 +175,52 @@ Show the right articles where people get stuck, like next to your billing settin
 ```
 
 `category` takes a slug or a name; `search` lists the best matches instead. It renders a compact list of published articles that link into the help center, with self-contained styles (every class starts with `hcw-`, included once per page). Pass `class` to add your own.
+
+## Integrations
+
+### Help center ↔ wiki
+
+Install [ruvelo/laravel-wiki](https://github.com/Ruvelo/laravel-wiki) next to the help center and any category can list wiki pages alongside its articles. Your team keeps writing in the wiki; customers read the public pages where they look for help.
+
+```
+composer require ruvelo/laravel-wiki
+php artisan migrate
+```
+
+Then pick the pages, in **Manage › Categories** (open "Wiki pages" under a category: one title or slug per line, and optionally a whole space), or in code:
+
+```php
+use Ruvelo\HelpCenter\HelpCenter;
+
+HelpCenter::embedWiki('billing', pages: ['Refund policy', 'VAT rates']); // these pages, in this order
+HelpCenter::embedWiki('guides', space: 'Getting started');                // a whole space (see below)
+HelpCenter::embedWiki('billing', pages: []);                               // stop listing pages
+
+HelpCenter::wikiPages('billing');   // the public pages the category lists, in order
+```
+
+What readers get:
+
+- **In the category**, a "From the wiki" list under its articles; the category also shows on the home page and in the menu when it has only wiki pages.
+- **Each page at `/help/categories/{category}/wiki/{page}`**, rendered by the wiki (so `[[wiki links]]` keep working) inside the help center's layout: the menu, breadcrumbs, "On this page" outline, "More in {category}", and the "Still need help?" box.
+- **Search**: listed pages appear on the results page under "From the wiki" and in the suggestions as you type (after articles, marked `"source": "wiki"` in the JSON).
+- **"Was this page helpful?"**, with the same one-vote-per-visitor rules and optional comment as articles. Votes are stored in `{prefix}wiki_feedback`, fire `WikiFeedbackReceived`, and show under **Wiki pages** on the editors' feedback screen.
+- **A link back**: "View in the wiki" on each page, and the canonical URL points at the wiki so search engines don't see the page twice (`wiki.link_back`).
+
+**Only public pages, ever.** The help center reads the wiki only through its public PHP surface (the `Page` model, `html()`, `plainText()` and the `wiki.show` route) and never shows a page a guest couldn't read in the wiki:
+
+- If the wiki's routes need a signed-in user (an `auth` middleware in `config/wiki.php`), no wiki page is shown at all, unless you set `wiki.require_public_wiki` to `false`.
+- Pages must be listed in the category: other pages are a 404 under `/help`.
+- If a later version of the wiki adds spaces and permissions with a `public` scope on its `Page` model, only pages that scope lets through are shown. laravel-wiki 1.x has no permissions, so every page of a public wiki counts as public.
+- Your own rules on top, from a service provider:
+
+```php
+HelpCenter::filterWikiPagesUsing(fn (Builder $pages) => $pages->where('slug', 'not like', 'internal-%'));
+```
+
+**Spaces.** If the installed wiki has spaces (an `inSpace` scope on `Page`), `space:` takes a space key. laravel-wiki 1.x has no spaces, so there a space is a **hub page**: that page plus every page it links to, which is how a 1.x wiki is usually organised anyway.
+
+Without the wiki installed, or with `wiki.enabled` off, nothing changes: no wiki lists or links, and `/help/categories/{category}/wiki/…` answers 404.
 
 ## Use it from AI agents
 
@@ -303,52 +334,6 @@ The tools see whoever is signed in, so a customer only ever gets published artic
 
 The package ships [Laravel Boost](https://laravel.com/docs/boost) guidelines in `resources/boost/guidelines/core.blade.php`. Run `php artisan boost:install` (or `boost:update --discover`) and your coding agent learns the `HelpCenter` API, the write path, events, the Blade component, the import commands and what to avoid.
 
-## Integrations
-
-### Help center ↔ wiki
-
-Install [ruvelo/laravel-wiki](https://github.com/Ruvelo/laravel-wiki) next to the help center and any category can list wiki pages alongside its articles. Your team keeps writing in the wiki; customers read the public pages where they look for help.
-
-```
-composer require ruvelo/laravel-wiki
-php artisan migrate
-```
-
-Then pick the pages, in **Manage › Categories** (open "Wiki pages" under a category: one title or slug per line, and optionally a whole space), or in code:
-
-```php
-use Ruvelo\HelpCenter\HelpCenter;
-
-HelpCenter::embedWiki('billing', pages: ['Refund policy', 'VAT rates']); // these pages, in this order
-HelpCenter::embedWiki('guides', space: 'Getting started');                // a whole space (see below)
-HelpCenter::embedWiki('billing', pages: []);                               // stop listing pages
-
-HelpCenter::wikiPages('billing');   // the public pages the category lists, in order
-```
-
-What readers get:
-
-- **In the category**, a "From the wiki" list under its articles; the category also shows on the home page and in the menu when it has only wiki pages.
-- **Each page at `/help/categories/{category}/wiki/{page}`**, rendered by the wiki (so `[[wiki links]]` keep working) inside the help center's layout: the menu, breadcrumbs, "On this page" outline, "More in {category}", and the "Still need help?" box.
-- **Search**: listed pages appear on the results page under "From the wiki" and in the suggestions as you type (after articles, marked `"source": "wiki"` in the JSON).
-- **"Was this page helpful?"**, with the same one-vote-per-visitor rules and optional comment as articles. Votes are stored in `{prefix}wiki_feedback`, fire `WikiFeedbackReceived`, and show under **Wiki pages** on the editors' feedback screen.
-- **A link back**: "View in the wiki" on each page, and the canonical URL points at the wiki so search engines don't see the page twice (`wiki.link_back`).
-
-**Only public pages, ever.** The help center reads the wiki only through its public PHP surface (the `Page` model, `html()`, `plainText()` and the `wiki.show` route) and never shows a page a guest couldn't read in the wiki:
-
-- If the wiki's routes need a signed-in user (an `auth` middleware in `config/wiki.php`), no wiki page is shown at all, unless you set `wiki.require_public_wiki` to `false`.
-- Pages must be listed in the category: other pages are a 404 under `/help`.
-- If a later version of the wiki adds spaces and permissions with a `public` scope on its `Page` model, only pages that scope lets through are shown. laravel-wiki 1.x has no permissions, so every page of a public wiki counts as public.
-- Your own rules on top, from a service provider:
-
-```php
-HelpCenter::filterWikiPagesUsing(fn (Builder $pages) => $pages->where('slug', 'not like', 'internal-%'));
-```
-
-**Spaces.** If the installed wiki has spaces (an `inSpace` scope on `Page`), `space:` takes a space key. laravel-wiki 1.x has no spaces, so there a space is a **hub page**: that page plus every page it links to, which is how a 1.x wiki is usually organised anyway.
-
-Without the wiki installed, or with `wiki.enabled` off, nothing changes: no wiki lists or links, and `/help/categories/{category}/wiki/…` answers 404.
-
 ## For developers
 
 ### PHP API
@@ -448,9 +433,66 @@ Article::factory()->uncategorised()->titled('Reset your password')->create();
 | `/help/manage/categories` | Categories |
 | `/help/manage/feedback` | What readers said (`?article=` for one article) |
 
+## Requirements
+
+- PHP 8.3+
+- Laravel 12 or 13
+- Any database Laravel supports (tested on SQLite; plain SQL that also suits MySQL, MariaDB and Postgres)
+- Optional: [`laravel/mcp`](https://github.com/laravel/mcp) ^1.0 for the [MCP server](#use-it-from-ai-agents)
+- Optional: [`ruvelo/laravel-wiki`](https://github.com/Ruvelo/laravel-wiki) ^1.2 to [show wiki pages in the help center](#integrations)
+
+<a id="configuration"></a>
+
+## Configuration reference
+
+Publish the config file if you want to change the defaults:
+
+```
+php artisan vendor:publish --tag=help-center-config
+```
+
+| Key | Default | |
+|---|---|---|
+| `name` | `Help Center` (`HELP_CENTER_NAME`) | Shown in the header, page titles and breadcrumbs |
+| `path` | `help` (`HELP_CENTER_PATH`) | URL prefix |
+| `domain` | `null` | Serve the help center on its own (sub)domain, like `help.example.com` |
+| `middleware` | `['web']` | Applied to every route |
+| `manage_middleware` | `[]` | Extra middleware for the editor (the gate is always checked) |
+| `layout` | `null` | A view name to render inside your app's layout instead of the help center's own page |
+| `section` | `content` | The section of your layout the help center fills |
+| `contact.url` / `contact.email` | `null` (`HELP_CENTER_CONTACT_URL` / `_EMAIL`) | Where "Still need help?" sends people; with neither, the box is hidden |
+| `contact.label` / `contact.text` | `Contact us`, one sentence | The box's button and line of text |
+| `app.label` / `app.url` | `null` | A link back to your product in the header |
+| `headline` | `How can we help?` | The home page heading |
+| `popular` | `6` | Popular articles on the home page; `0` hides them |
+| `feedback.per_minute` | `20` | Votes and comments per visitor per minute |
+| `table_prefix` | `help_` | Tables are `{prefix}categories`, `{prefix}articles`, `{prefix}feedback` and `{prefix}wiki_feedback` |
+| `run_migrations` | `true` | Set to `false` if you publish and manage the migration yourself (`--tag=help-center-migrations`) |
+| `per_page` | `20` | Page size for lists and search |
+| `routes` | `true` | Set to `false` to register routes yourself (copy `routes/web.php`) |
+| `api.enabled` | `false` (`HELP_CENTER_API`) | Turn on the JSON API |
+| `api.prefix` | `api/help` | Where the JSON API lives |
+| `api.middleware` | `['api']` | Applied to every API route; reads are public |
+| `api.write_middleware` | `['auth:sanctum']` | Added to API writes, on top of the gate |
+| `mcp.enabled` | `false` (`HELP_CENTER_MCP`) | Turn on the [MCP server](#use-it-from-ai-agents); needs `laravel/mcp` |
+| `mcp.path` | `mcp/help` | The MCP endpoint; `null` for stdio only |
+| `mcp.middleware` | `['api', 'auth:sanctum']` | Guards the endpoint. `['api', 'throttle:60,1']` makes it public (published articles only) |
+| `mcp.local` | `false` | Also serve over stdio: `php artisan mcp:start help-center` |
+| `mcp.allow_writes` | `false` (`HELP_CENTER_MCP_WRITES`) | Offer `write_article` to editors (the gate is always checked) |
+| `mcp.server` | `HelpCenterServer::class` | Your subclass, to add tools of your own |
+| `wiki.enabled` | `true` (`HELP_CENTER_WIKI`) | Show wiki pages listed in categories. Does nothing unless `ruvelo/laravel-wiki` is installed |
+| `wiki.label` | `From the wiki` | The heading over wiki pages in a category and in search results, and their chip |
+| `wiki.link_back` | `true` | A "View in the wiki" link on each page, and a canonical URL pointing at the wiki |
+| `wiki.search` | `true` | Include listed wiki pages in search results and suggestions |
+| `wiki.require_public_wiki` | `true` | Show no wiki page at all while the wiki's own `middleware` needs a signed-in user (`auth…`). Set to `false` if the help center is private too |
+| `markdown.extensions` | `[]` | Extra CommonMark extensions |
+| `markdown.options` | `[]` | CommonMark options, merged over the defaults |
+
 ## Upgrading
 
-**To 1.2 (unreleased).** Nothing to change in your code. Run `php artisan migrate`: an additive migration adds two nullable columns to `{prefix}categories` (`wiki_pages`, `wiki_space`) and a new `{prefix}wiki_feedback` table. If you set `run_migrations` to `false`, publish it again with `php artisan vendor:publish --tag=help-center-migrations`. If you published the views, re-publish or copy the changes: the feedback box moved to `partials/feedback.blade.php`, and `category`, `search`, `home`, `partials/menu`, `manage/categories` and `manage/feedback` gained the wiki bits (each guarded, so old copies keep working without them). The wiki integration is off until `ruvelo/laravel-wiki` is installed and a category lists pages.
+### From 1.1 to 1.2
+
+Nothing to change in your code. Run `php artisan migrate`: an additive migration adds two nullable columns to `{prefix}categories` (`wiki_pages`, `wiki_space`) and a new `{prefix}wiki_feedback` table. If you set `run_migrations` to `false`, publish it again with `php artisan vendor:publish --tag=help-center-migrations`. If you published the views, re-publish or copy the changes: the feedback box moved to `partials/feedback.blade.php`, and `category`, `search`, `home`, `partials/menu`, `manage/categories` and `manage/feedback` gained the wiki bits (each guarded, so old copies keep working without them). The wiki integration is off until `ruvelo/laravel-wiki` is installed and a category lists pages.
 
 ## Contributing
 
