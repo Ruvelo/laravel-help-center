@@ -6,6 +6,18 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.2.1] - Unreleased
+
+### Security
+
+- With laravel-wiki 1.3 or later, wiki pages that only signed-in members or chosen people may read (in a private or members space, or made members-only or private themselves) were shown to anyone in the help center once an editor listed them in a category: in the category, the menu, search and suggestions, and at their own `/help/categories/{category}/wiki/{page}` address. The help center now asks the wiki what a guest may read (its `visibleTo` scope) and shows only that; those pages answer 404, for every reader. On a wiki with spaces but no way to ask, no wiki page is shown at all.
+
+### Fixed
+
+- A category listing a wiki space (`space:`) failed with a TypeError on laravel-wiki 1.3. The space is now looked up by slug or name and its public pages listed; a name that matches no space still works as a hub page.
+- Tests run against laravel-wiki 1.3 (`require-dev` `^1.3`); laravel-wiki 1.2 is still supported at runtime.
+- README: a Quick start, a short list of what you get, and each optional feature with how to switch it on; the wiki section now describes laravel-wiki 1.3's spaces and permissions.
+
 ## [1.2.0] - 2026-12-03
 
 ### Added
@@ -58,6 +70,7 @@ First release.
 - Ruvelo house style UI: light and dark, no build step, themable through `--help-*` CSS variables.
 
 [Unreleased]: https://github.com/Ruvelo/laravel-help-center/compare/v1.2.0...HEAD
+[1.2.1]: https://github.com/Ruvelo/laravel-help-center/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/Ruvelo/laravel-help-center/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/Ruvelo/laravel-help-center/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/Ruvelo/laravel-help-center/releases/tag/v1.0.0
