@@ -207,18 +207,19 @@ What readers get:
 - **"Was this page helpful?"**, with the same one-vote-per-visitor rules and optional comment as articles. Votes are stored in `{prefix}wiki_feedback`, fire `WikiFeedbackReceived`, and show under **Wiki pages** on the editors' feedback screen.
 - **A link back**: "View in the wiki" on each page, and the canonical URL points at the wiki so search engines don't see the page twice (`wiki.link_back`).
 
-**Only public pages, ever.** The help center reads the wiki only through its public PHP surface (the `Page` model, `html()`, `plainText()` and the `wiki.show` route) and never shows a page a guest couldn't read in the wiki:
+**Only public pages, ever.** The help center reads the wiki only through its public PHP surface (the `Page` and `Space` models, `html()`, `plainText()` and the `wiki.show` route) and never shows a page a guest couldn't read in the wiki, even if a category lists it, and even to signed-in readers:
 
 - If the wiki's routes need a signed-in user (an `auth` middleware in `config/wiki.php`), no wiki page is shown at all, unless you set `wiki.require_public_wiki` to `false`.
 - Pages must be listed in the category: other pages are a 404 under `/help`.
-- If a later version of the wiki adds spaces and permissions with a `public` scope on its `Page` model, only pages that scope lets through are shown. laravel-wiki 1.x has no permissions, so every page of a public wiki counts as public.
+- With laravel-wiki 1.3 or later (spaces and permissions), only pages a guest may read are shown: pages in public spaces that aren't members-only or private themselves. A listed page in a private or members space, or made members-only or private, is left out of the category, the menu and search, and its address under `/help` is a 404. If the installed wiki has spaces but no way to ask what a guest may read, no wiki page is shown at all.
+- laravel-wiki 1.2 has no permissions, so there every page of a public wiki counts as public.
 - Your own rules on top, from a service provider:
 
 ```php
 HelpCenter::filterWikiPagesUsing(fn (Builder $pages) => $pages->where('slug', 'not like', 'internal-%'));
 ```
 
-**Spaces.** If the installed wiki has spaces (an `inSpace` scope on `Page`), `space:` takes a space key. laravel-wiki 1.x has no spaces, so there a space is a **hub page**: that page plus every page it links to, which is how a 1.x wiki is usually organised anyway.
+**Spaces.** With laravel-wiki 1.3 or later, `space:` takes a wiki space's slug or name (`'getting-started'` or `'Getting started'`), and the category lists that space's pages a guest may read, by title. A private or members space lists nothing. If no space has that slug or name, or with laravel-wiki 1.2, which has no spaces, a space is a **hub page**: that page plus every page it links to (still only the public ones).
 
 Without the wiki installed, or with `wiki.enabled` off, nothing changes: no wiki lists or links, and `/help/categories/{category}/wiki/…` answers 404.
 
@@ -439,7 +440,7 @@ Article::factory()->uncategorised()->titled('Reset your password')->create();
 - Laravel 12 or 13
 - Any database Laravel supports (tested on SQLite; plain SQL that also suits MySQL, MariaDB and Postgres)
 - Optional: [`laravel/mcp`](https://github.com/laravel/mcp) ^1.0 for the [MCP server](#use-it-from-ai-agents)
-- Optional: [`ruvelo/laravel-wiki`](https://github.com/Ruvelo/laravel-wiki) ^1.2 to [show wiki pages in the help center](#integrations)
+- Optional: [`ruvelo/laravel-wiki`](https://github.com/Ruvelo/laravel-wiki) ^1.2 to [show wiki pages in the help center](#integrations) (1.3+ recommended: its private spaces and pages stay private)
 
 <a id="configuration"></a>
 
@@ -489,6 +490,10 @@ php artisan vendor:publish --tag=help-center-config
 | `markdown.options` | `[]` | CommonMark options, merged over the defaults |
 
 ## Upgrading
+
+### From 1.2.0 to 1.2.1
+
+Nothing to change. If you use laravel-wiki 1.3 or later, wiki pages that guests can't read in the wiki (private or members spaces, members-only or private pages) disappear from the help center, even if a category lists them. A category's `space:` now names a wiki space by slug or name; one that matches no space still works as a hub page, as before.
 
 ### From 1.1 to 1.2
 

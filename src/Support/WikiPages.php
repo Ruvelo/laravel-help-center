@@ -6,6 +6,7 @@ namespace Ruvelo\HelpCenter\Support;
 
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
@@ -17,19 +18,25 @@ use Ruvelo\Wiki\Models\Page;
  * The bridge to ruvelo/laravel-wiki: which wiki pages a category lists, and
  * finding them. Everything here is a no-op when the wiki isn't installed.
  *
- * Only the wiki's public surface is used: the Page model, its slug, title,
- * html() and plainText(), and the `wiki.show` route. Only public pages are
- * ever returned:
+ * Only the wiki's public surface is used: the Page model (and, on wikis with
+ * spaces, the Space model), its slug, title, html() and plainText(), and the
+ * `wiki.show` route. Only pages a guest may read in the wiki are ever
+ * returned:
  *
  *  - if the wiki's routes need a signed-in user, none (see config);
- *  - if the installed wiki defines a `public` scope on Page (a later version
- *    with spaces and permissions), only pages it lets through;
+ *  - on a wiki with permissions (laravel-wiki 1.3+, a `visibleTo` scope on
+ *    Page), only pages visible to a guest; on one with a `public` scope,
+ *    only pages it lets through; on a wiki with spaces but neither scope,
+ *    none at all (fail closed);
  *  - and only pages your own filters (HelpCenter::filterWikiPagesUsing) keep.
  *
  * @internal
  */
 final class WikiPages
 {
+    /** The wiki's Space model, from laravel-wiki 1.3. */
+    private const SPACE = 'Ruvelo\\Wiki\\Models\\Space';
+
     /** @var list<Closure(Builder<Page>): void> */
     private static array $filters = [];
 
@@ -64,10 +71,16 @@ final class WikiPages
     public static function query(): Builder
     {
         $query = Page::query();
+        $page = new Page;
 
-        // A wiki with permissions decides what "public" means itself.
-        if ((new Page)->hasNamedScope('public')) {
+        // A wiki with permissions decides what a guest may read itself.
+        if ($page->hasNamedScope('visibleTo')) {
+            $query->scopes(['visibleTo' => [null]]);
+        } elseif ($page->hasNamedScope('public')) {
             $query->scopes(['public']);
+        } elseif (self::wikiHasSpaces()) {
+            // Spaces, but no way to ask what's public: show nothing.
+            $query->whereRaw('1 = 0');
         }
 
         foreach (self::$filters as $filter) {
@@ -114,8 +127,9 @@ final class WikiPages
     }
 
     /**
-     * The pages of a wiki space. A wiki that has spaces (an `inSpace` scope
-     * on Page) answers itself. laravel-wiki 1.x has none, so there a "space"
+     * The pages of a wiki space. On a wiki with spaces (laravel-wiki 1.3+),
+     * `$space` is a space's slug or name, and its pages a guest may read are
+     * listed. Otherwise (an older wiki, or no space by that name) a "space"
      * is a hub page: that page plus every page it links to.
      *
      * @return Builder<Page>
@@ -124,8 +138,12 @@ final class WikiPages
     {
         $query = self::query();
 
-        if ((new Page)->hasNamedScope('inSpace')) {
-            return $query->scopes(['inSpace' => [$space]])->orderBy('title');
+        if ((new Page)->hasNamedScope('inSpace') && class_exists(self::SPACE)) {
+            $found = self::findSpace($space);
+
+            if ($found !== null) {
+                return $query->scopes(['inSpace' => [$found]])->orderBy('title');
+            }
         }
 
         $hub = Page::slugFor($space);
@@ -220,6 +238,31 @@ final class WikiPages
         $slugs = array_map(fn (mixed $item) => Str::slug(trim(is_scalar($item) ? (string) $item : ''), '-', null), $items ?: []);
 
         return array_values(array_unique(array_filter($slugs, fn (string $slug) => $slug !== '')));
+    }
+
+    /**
+     * The wiki's space with this slug or name (laravel-wiki 1.3+).
+     */
+    private static function findSpace(string $space): ?Model
+    {
+        /** @var class-string<Model> $class */
+        $class = self::SPACE;
+        $slug = Str::slug($space, '-', null);
+
+        return $class::query()
+            ->where('slug', $slug !== '' ? $slug : $space)
+            ->orWhere('name', $space)
+            ->orderByRaw('case when slug = ? then 0 else 1 end', [$slug])
+            ->first();
+    }
+
+    /**
+     * Whether the installed wiki groups pages into spaces (and so may keep
+     * some of them private).
+     */
+    private static function wikiHasSpaces(): bool
+    {
+        return class_exists(self::SPACE) || (new Page)->hasNamedScope('inSpace');
     }
 
     /**
