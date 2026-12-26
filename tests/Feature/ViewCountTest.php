@@ -22,7 +22,7 @@ class ViewCountTest extends TestCase
         DB::disableQueryLog();
 
         $this->assertCount(1, $updates);
-        $this->assertStringContainsString('"views" = "views" + 1', $updates[0]['query']);
+        $this->assertStringContainsString('views = views + 1', str_replace(['"', '`'], '', $updates[0]['query']));
         $this->assertStringNotContainsString('updated_at', $updates[0]['query']);
 
         $this->get('/help/articles/refunds');

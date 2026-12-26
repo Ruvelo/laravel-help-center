@@ -10,6 +10,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- Search was case-sensitive on PostgreSQL (its `like` is), so "refund" didn't find "Refunds". It now uses `ilike` there, matching SQLite, MySQL and MariaDB.
 - Search highlighting could mark text inside an HTML entity: "Tom & Jerry" searched for "amp" showed `Tom &<mark>amp</mark>; Jerry`. Snippets are now split on the matches first and each part escaped, so only real text is marked.
 
 ### Added
