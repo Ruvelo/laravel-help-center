@@ -62,6 +62,10 @@ class ArticleController extends Controller
             'comment' => ['nullable', 'string', 'max:500'],
         ]);
 
+        if (self::isSpam($request)) {
+            return self::quietlyDropped($request, route('help.articles.show', $article));
+        }
+
         $feedback = $article->recordFeedback(Visitor::get($request), (bool) $data['helpful'], $data['comment'] ?? null);
         $state = self::stateOf($feedback);
 
@@ -70,7 +74,32 @@ class ArticleController extends Controller
         }
 
         return redirect()->to(route('help.articles.show', $article).'#feedback')
-            ->with('help.status', $state === 'no' ? 'Thanks for telling us. What were you looking for?' : 'Thanks for your feedback.');
+            ->with('help.status', $state === 'no' ? __('help::help.feedback.what_were_you_looking_for') : __('help::help.feedback.thanks'));
+    }
+
+    /**
+     * The feedback form's honeypot (`help-center.feedback.honeypot`) was
+     * filled in: a bot.
+     *
+     * @internal
+     */
+    public static function isSpam(Request $request): bool
+    {
+        $field = config('help-center.feedback.honeypot');
+
+        return is_string($field) && $field !== '' && filled($request->input($field));
+    }
+
+    /**
+     * Answer a bot as if its feedback was taken, and store nothing.
+     *
+     * @internal
+     */
+    public static function quietlyDropped(Request $request, string $back): JsonResponse|RedirectResponse
+    {
+        return $request->expectsJson()
+            ? response()->json(['state' => 'done'])
+            : redirect()->to($back.'#feedback')->with('help.status', __('help::help.feedback.thanks'));
     }
 
     /**

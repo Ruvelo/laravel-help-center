@@ -175,18 +175,21 @@ class Article extends Model
             return;
         }
 
+        // PostgreSQL's like is case-sensitive; ilike matches the others.
+        $like = $query->getModel()->getConnection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
+
         foreach ($words as $word) {
             $term = self::likeTerm($word);
             $query->where(fn (Builder $where) => $where
-                ->whereRaw("title like ? escape '!'", [$term])
-                ->orWhereRaw("excerpt like ? escape '!'", [$term])
-                ->orWhereRaw("body like ? escape '!'", [$term]));
+                ->whereRaw("title {$like} ? escape '!'", [$term])
+                ->orWhereRaw("excerpt {$like} ? escape '!'", [$term])
+                ->orWhereRaw("body {$like} ? escape '!'", [$term]));
         }
 
         $phrase = self::likeTerm(trim($text));
-        $anyInTitle = implode(' or ', array_fill(0, count($words), "title like ? escape '!'"));
+        $anyInTitle = implode(' or ', array_fill(0, count($words), "title {$like} ? escape '!'"));
 
-        $query->orderByRaw("case when title like ? escape '!' then 0 when {$anyInTitle} then 1 else 2 end", [$phrase, ...array_map(self::likeTerm(...), $words)])
+        $query->orderByRaw("case when title {$like} ? escape '!' then 0 when {$anyInTitle} then 1 else 2 end", [$phrase, ...array_map(self::likeTerm(...), $words)])
             ->orderByDesc('views')
             ->orderBy('title');
     }

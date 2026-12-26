@@ -28,6 +28,7 @@ class HelpCenterServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->loadViewsFrom(__DIR__.'/../resources/views', 'help');
+        $this->loadTranslationsFrom(__DIR__.'/../lang', 'help');
 
         // <x-help::articles category="billing" :limit="5" />
         Blade::componentNamespace('Ruvelo\\HelpCenter\\View\\Components', 'help');
@@ -47,8 +48,8 @@ class HelpCenterServiceProvider extends ServiceProvider
             $this->loadRoutesFrom(__DIR__.'/../routes/api.php');
         }
 
-        if (config('help-center.mcp.enabled', false) && class_exists(Registrar::class)) {
-            $this->registerMcp();
+        if (config('help-center.mcp.enabled', false)) {
+            $this->registerMcpIfInstalled();
         }
 
         if (config('help-center.run_migrations', true)) {
@@ -66,10 +67,34 @@ class HelpCenterServiceProvider extends ServiceProvider
                 __DIR__.'/../resources/views' => resource_path('views/vendor/help'),
             ], 'help-center-views');
 
+            $this->publishes([
+                __DIR__.'/../lang' => $this->app->langPath('vendor/help'),
+            ], 'help-center-lang');
+
             $this->publishesMigrations([
                 __DIR__.'/../database/migrations' => database_path('migrations'),
             ], 'help-center-migrations');
         }
+    }
+
+    /**
+     * laravel/mcp is optional: with it missing, say so in the log rather
+     * than break the app or stay silent.
+     */
+    protected function registerMcpIfInstalled(): void
+    {
+        if ($this->mcpInstalled()) {
+            $this->registerMcp();
+
+            return;
+        }
+
+        logger()->warning('The help center MCP server is enabled (help-center.mcp.enabled), but laravel/mcp is not installed. Run: composer require laravel/mcp');
+    }
+
+    protected function mcpInstalled(): bool
+    {
+        return class_exists(Registrar::class);
     }
 
     /**

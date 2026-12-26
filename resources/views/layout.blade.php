@@ -6,7 +6,7 @@
     <title>@hasSection('title')@yield('title') · @endif{{ config('help-center.name') }}</title>
     @include('help::partials.meta')
     @include('help::partials.styles')
-    <style>
+    <style @if (\Illuminate\Support\Facades\Vite::cspNonce()) nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}" @endif>
         body.hc { margin: 0; min-height: 100vh; }
         body.hc::before { content: ""; position: fixed; inset: 0 0 auto; height: 3px; z-index: 40; background: linear-gradient(90deg, var(--help-accent), var(--help-accent-2)); }
     </style>

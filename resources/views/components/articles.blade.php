@@ -1,6 +1,6 @@
 {{-- Self-contained: every class starts with hcw-, and the styles are included once per page. --}}
 @once
-    <style>
+    <style @if (\Illuminate\Support\Facades\Vite::cspNonce()) nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}" @endif>
         .hcw { --hcw-bg: #ffffff; --hcw-line: #e4e4ef; --hcw-ink: #16162a; --hcw-text-2: #4b4b63; --hcw-text-3: #74748b; --hcw-accent: #3d4eff; --hcw-accent-ink: #2b38d6; --hcw-accent-soft: #eef0ff;
             font: 15px/1.5 "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji"; color: var(--hcw-ink); background: var(--hcw-bg); border: 1px solid var(--hcw-line); border-radius: 14px; padding: 1rem 1.1rem .6rem; box-sizing: border-box; }
         @media (prefers-color-scheme: dark) {
@@ -29,7 +29,7 @@
         <span>{{ $heading }}</span>
     </p>
     @if ($articles->isEmpty())
-        <p class="hcw-empty">No articles yet. <a class="hcw-all" href="{{ route('help.home') }}">Visit the help center</a></p>
+        <p class="hcw-empty">{{ __('help::help.widget.empty') }} <a class="hcw-all" href="{{ route('help.home') }}">{{ __('help::help.widget.visit') }}</a></p>
     @else
         <ul class="hcw-list">
             @foreach ($articles as $article)
@@ -42,11 +42,11 @@
             @endforeach
         </ul>
         @if ($categoryModel)
-            <a class="hcw-all" href="{{ route('help.categories.show', $categoryModel) }}">All {{ mb_strtolower($categoryModel->name) }} articles</a>
+            <a class="hcw-all" href="{{ route('help.categories.show', $categoryModel) }}">{{ __('help::help.widget.all_in', ['topic' => mb_strtolower($categoryModel->name)]) }}</a>
         @elseif ($search)
-            <a class="hcw-all" href="{{ route('help.search', ['q' => $search, 'all' => 1]) }}">More results</a>
+            <a class="hcw-all" href="{{ route('help.search', ['q' => $search, 'all' => 1]) }}">{{ __('help::help.widget.more') }}</a>
         @else
-            <a class="hcw-all" href="{{ route('help.home') }}">Visit the help center</a>
+            <a class="hcw-all" href="{{ route('help.home') }}">{{ __('help::help.widget.visit') }}</a>
         @endif
     @endif
 </aside>

@@ -56,6 +56,10 @@ class WikiPageController extends Controller
             'comment' => ['nullable', 'string', 'max:500'],
         ]);
 
+        if (ArticleController::isSpam($request)) {
+            return ArticleController::quietlyDropped($request, route('help.wiki.show', [$category, $wikiPage->slug]));
+        }
+
         $state = ArticleController::stateOf(WikiFeedback::record($wikiPage->slug, Visitor::get($request), (bool) $data['helpful'], $data['comment'] ?? null));
 
         if ($request->expectsJson()) {
@@ -63,7 +67,7 @@ class WikiPageController extends Controller
         }
 
         return redirect()->to(route('help.wiki.show', [$category, $wikiPage->slug]).'#feedback')
-            ->with('help.status', $state === 'no' ? 'Thanks for telling us. What were you looking for?' : 'Thanks for your feedback.');
+            ->with('help.status', $state === 'no' ? __('help::help.feedback.what_were_you_looking_for') : __('help::help.feedback.thanks'));
     }
 
     private function page(Category $category, string $slug): Page

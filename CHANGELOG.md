@@ -6,6 +6,22 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-26
+
+### Fixed
+
+- Search was case-sensitive on PostgreSQL (its `like` is), so "refund" didn't find "Refunds". It now uses `ilike` there, matching SQLite, MySQL and MariaDB.
+- Search highlighting could mark text inside an HTML entity: "Tom & Jerry" searched for "amp" showed `Tom &<mark>amp</mark>; Jerry`. Snippets are now split on the matches first and each part escaped, so only real text is marked.
+
+### Added
+
+- Translations: every string on the public pages, the feedback box, the widget and the search script reads from `lang/en/help.php` (`__('help::help.…')`). Publish with `--tag=help-center-lang`. English output is unchanged.
+- `headline`, `contact.label`, `contact.text` and `wiki.label` now default to `null`, which uses the translated text (the same English as before).
+- An opt-in honeypot on the feedback comment form: `feedback.honeypot` names a hidden field, and posts that fill it are answered as usual but stored nowhere. Off by default.
+- Content Security Policy: inline `<style>` and `<script>` tags carry the Vite nonce when one is set, and the editor's delete confirmations no longer use inline `onsubmit` handlers (`data-hc-confirm` instead).
+- A warning in the log when `mcp.enabled` is on but `laravel/mcp` isn't installed, instead of silently serving nothing.
+- CI: PHP 8.5, a weekly run, and the suite on MySQL 8.4, MariaDB 11 and PostgreSQL 17.
+
 ## [1.2.1] - 2026-12-03
 
 ### Security
@@ -69,7 +85,8 @@ First release.
 - Renders standalone or inside the host app's layout (`layout` and `section` config), with styles scoped under `.hc`.
 - Ruvelo house style UI: light and dark, no build step, themable through `--help-*` CSS variables.
 
-[Unreleased]: https://github.com/Ruvelo/laravel-help-center/compare/v1.2.1...HEAD
+[Unreleased]: https://github.com/Ruvelo/laravel-help-center/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/Ruvelo/laravel-help-center/compare/v1.2.1...v1.3.0
 [1.2.1]: https://github.com/Ruvelo/laravel-help-center/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/Ruvelo/laravel-help-center/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/Ruvelo/laravel-help-center/compare/v1.0.0...v1.1.0

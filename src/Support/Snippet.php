@@ -31,14 +31,26 @@ final class Snippet
      */
     public static function highlight(string $text, string $query): string
     {
-        $escaped = e($text);
-        $words = array_map(fn (string $word) => preg_quote(e($word), '/'), Article::words($query));
+        $words = array_map(fn (string $word) => preg_quote($word, '/'), Article::words($query));
 
         if ($words === []) {
-            return $escaped;
+            return e($text);
         }
 
-        return preg_replace('/'.implode('|', $words).'/iu', '<mark>$0</mark>', $escaped) ?? $escaped;
+        // Split the raw text on the words, then escape each piece: marking
+        // after escaping would highlight inside entities ("&amp;" for "amp").
+        $parts = preg_split('/('.implode('|', $words).')/iu', $text, -1, PREG_SPLIT_DELIM_CAPTURE);
+
+        if ($parts === false) {
+            return e($text);
+        }
+
+        $html = '';
+        foreach ($parts as $i => $part) {
+            $html .= $i % 2 === 1 ? '<mark>'.e($part).'</mark>' : e($part);
+        }
+
+        return $html;
     }
 
     /**
