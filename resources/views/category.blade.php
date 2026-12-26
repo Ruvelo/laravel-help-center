@@ -1,7 +1,7 @@
 @extends(\Ruvelo\HelpCenter\HelpCenter::layout())
 
 @section('title', $category->name)
-@section('description', $category->description ?: 'Articles about '.mb_strtolower($category->name).' in the '.config('help-center.name').'.')
+@section('description', $category->description ?: __('help::help.category.description', ['topic' => mb_strtolower($category->name), 'name' => config('help-center.name')]))
 @section('canonical', route('help.categories.show', $category))
 
 @section('help')
@@ -11,7 +11,7 @@
         <main class="hc-main">
             @include('help::partials.flash')
 
-            <ol class="hc-crumbs" aria-label="Breadcrumbs">
+            <ol class="hc-crumbs" aria-label="{{ __('help::help.layout.breadcrumbs') }}">
                 <li><a href="{{ route('help.home') }}">{{ config('help-center.name') }}</a></li>
                 <li aria-current="page">{{ $category->name }}</li>
             </ol>
@@ -21,7 +21,7 @@
                 <h1>{{ $category->name }}</h1>
                 @if ($canEdit)
                     <div class="hc-actions">
-                        <a href="{{ route('help.manage.articles.create', ['category' => $category->slug]) }}">New article here</a>
+                        <a href="{{ route('help.manage.articles.create', ['category' => $category->slug]) }}">{{ __('help::help.category.new_article') }}</a>
                     </div>
                 @endif
             </div>
@@ -30,14 +30,14 @@
             @endif
 
             @if ($articles->isEmpty() && $wikiPages->isEmpty())
-                <p class="hc-empty" style="margin-top: 2rem">No articles here yet.</p>
+                <p class="hc-empty" style="margin-top: 2rem">{{ __('help::help.category.empty') }}</p>
             @elseif ($articles->isEmpty())
             @else
                 <ul class="hc-list" style="margin-top: 2rem">
                     @foreach ($articles as $article)
                         <li>
                             <a href="{{ route('help.articles.show', $article) }}">{{ $article->title }}</a>
-                            @unless ($article->isPublished())<span class="hc-chip hc-chip--draft">Draft</span>@endunless
+                            @unless ($article->isPublished())<span class="hc-chip hc-chip--draft">{{ __('help::help.layout.draft') }}</span>@endunless
                             <span class="hc-list-text">{{ $article->summary() }}</span>
                         </li>
                     @endforeach
@@ -46,7 +46,7 @@
 
             @if ($wikiPages->isNotEmpty())
                 <section aria-labelledby="hc-wiki-pages" style="margin-top: 2rem">
-                    <h2 id="hc-wiki-pages" style="font-size: 1.1rem">{{ config('help-center.wiki.label', 'From the wiki') }}</h2>
+                    <h2 id="hc-wiki-pages" style="font-size: 1.1rem">{{ config('help-center.wiki.label') ?: __('help::help.layout.from_the_wiki') }}</h2>
                     <ul class="hc-list">
                         @foreach ($wikiPages as $wikiPage)
                             <li>

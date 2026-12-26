@@ -1,15 +1,15 @@
 @extends(\Ruvelo\HelpCenter\HelpCenter::layout())
 
-@section('description', 'Answers, guides and how-tos from the '.config('help-center.name').'.')
+@section('description', __('help::help.home.description', ['name' => config('help-center.name')]))
 @section('canonical', route('help.home'))
 
 @section('hero')
     <section class="hc-hero">
-        <h1>{{ config('help-center.headline', 'How can we help?') }}</h1>
-        <p>Search the help center, or browse by topic below.</p>
-        @include('help::partials.search', ['id' => 'hc-hero-search', 'placeholder' => 'Search for answers…', 'autofocus' => true])
+        <h1>{{ config('help-center.headline') ?: __('help::help.home.headline') }}</h1>
+        <p>{{ __('help::help.home.intro') }}</p>
+        @include('help::partials.search', ['id' => 'hc-hero-search', 'placeholder' => __('help::help.home.search_placeholder'), 'autofocus' => true])
         @if ($popular->isNotEmpty())
-            <p class="hc-hero-hint">Popular:
+            <p class="hc-hero-hint">{{ __('help::help.home.popular_hint') }}
                 @foreach ($popular->take(3) as $article)
                     <a href="{{ route('help.articles.show', $article) }}">{{ $article->title }}</a>@if (! $loop->last), @endif
                 @endforeach
@@ -23,14 +23,14 @@
         <div style="padding-top: 1.75rem">@include('help::partials.flash')</div>
 
         <section class="hc-section" aria-labelledby="hc-topics" style="margin-top: 1.25rem">
-            <h2 id="hc-topics">Browse by topic</h2>
+            <h2 id="hc-topics">{{ __('help::help.home.topics') }}</h2>
             @if ($categories->isEmpty())
                 <p class="hc-empty">
-                    There are no articles yet.
+                    {{ __('help::help.home.no_articles') }}
                     @if ($canEdit)
-                        <a href="{{ route('help.manage.categories.index') }}">Create a category</a>, then write the first article.
+                        {!! __('help::help.home.create_category', ['url' => e(route('help.manage.categories.index'))]) !!}
                     @else
-                        Check back soon.
+                        {{ __('help::help.home.check_back') }}
                     @endif
                 </p>
             @else
@@ -44,7 +44,7 @@
                                     <span class="hc-card-text">{{ $category->description }}</span>
                                 @endif
                                 @php($count = $category->published_articles_count + ($category->wiki_pages_count ?? 0))
-                                <span class="hc-card-count">{{ $count }} {{ \Illuminate\Support\Str::plural(($category->wiki_pages_count ?? 0) > 0 ? 'page' : 'article', $count) }}</span>
+                                <span class="hc-card-count">{{ trans_choice(($category->wiki_pages_count ?? 0) > 0 ? 'help::help.home.pages' : 'help::help.home.articles', $count) }}</span>
                             </a>
                         </li>
                     @endforeach
@@ -54,7 +54,7 @@
 
         @if ($popular->isNotEmpty())
             <section class="hc-section" aria-labelledby="hc-popular">
-                <h2 id="hc-popular">Popular articles</h2>
+                <h2 id="hc-popular">{{ __('help::help.home.popular') }}</h2>
                 <ul class="hc-popular">
                     @foreach ($popular as $article)
                         <li><a href="{{ route('help.articles.show', $article) }}">{{ $article->title }} @if ($article->category)<small>{{ $article->category->name }}</small>@endif</a></li>

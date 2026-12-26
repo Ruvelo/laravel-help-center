@@ -65,12 +65,13 @@ return [
     | The "Still need help?" box under every article and on the home page.
     | Give a `url` (a contact form, a chat page) or an `email`; with neither,
     | the box is hidden. `app` adds a link back to your product in the header.
+    | A null `label` or `text` uses the translated default (lang/en/help.php).
     |
     */
 
     'contact' => [
-        'label' => 'Contact us',
-        'text' => 'Our support team usually answers within one working day.',
+        'label' => null,   // "Contact us"
+        'text' => null,    // "Our support team usually answers within one working day."
         'url' => env('HELP_CENTER_CONTACT_URL'),
         'email' => env('HELP_CENTER_CONTACT_EMAIL'),
     ],
@@ -85,11 +86,12 @@ return [
     | Home page
     |--------------------------------------------------------------------------
     |
-    | The hero's heading and how many popular articles to list (0 hides them).
+    | The hero's heading (null: "How can we help?", translated) and how many
+    | popular articles to list (0 hides them).
     |
     */
 
-    'headline' => 'How can we help?',
+    'headline' => null,
 
     'popular' => 6,
 
@@ -146,10 +148,15 @@ return [
     |
     | "Was this article helpful?" votes and comments, per visitor per minute.
     |
+    | `honeypot` names a hidden field added to the comment form, which
+    | people never see or fill in; submissions that fill it are quietly
+    | dropped. Null (the default) leaves it out. For example: 'website'.
+    |
     */
 
     'feedback' => [
         'per_minute' => 20,
+        'honeypot' => null,
     ],
 
     /*
@@ -173,7 +180,7 @@ return [
 
     'wiki' => [
         'enabled' => (bool) env('HELP_CENTER_WIKI', true),
-        'label' => 'From the wiki',
+        'label' => null,   // "From the wiki", translated
         'link_back' => true,
         'search' => true,
         'require_public_wiki' => true,

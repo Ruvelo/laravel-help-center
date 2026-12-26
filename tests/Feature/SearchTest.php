@@ -6,6 +6,7 @@ namespace Ruvelo\HelpCenter\Tests\Feature;
 
 use Illuminate\Support\Str;
 use Ruvelo\HelpCenter\Models\Article;
+use Ruvelo\HelpCenter\Support\Snippet;
 use Ruvelo\HelpCenter\Tests\TestCase;
 
 class SearchTest extends TestCase
@@ -114,6 +115,14 @@ class SearchTest extends TestCase
 
         $this->assertSame('Use <mark>&lt;b&gt;</mark> tags', $json['title_html']);
         $this->getJson('/help/search/suggest?q=script')->assertJsonPath('results.0.snippet_html', 'Write &lt;<mark>script</mark>&gt;alert(1)&lt;/<mark>script</mark>&gt; nowhere.');
+    }
+
+    public function test_highlighting_never_marks_inside_escaped_characters(): void
+    {
+        $this->assertSame('Tom &amp; <mark>Jerry</mark>', Snippet::highlight('Tom & Jerry', 'jerry'));
+        $this->assertSame('Tom &amp; Jerry', Snippet::highlight('Tom & Jerry', 'amp'));
+        $this->assertSame('&lt;b&gt; and &quot;hi&quot;', Snippet::highlight('<b> and "hi"', 'lt quot gt'));
+        $this->assertSame('<mark>AMP</mark>lifier &amp; co', Snippet::highlight('AMPlifier & co', 'amp'));
     }
 
     public function test_the_header_search_keeps_the_query(): void

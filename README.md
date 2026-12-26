@@ -21,6 +21,8 @@
 
 A public help center for your Laravel app: FAQ and knowledge base articles in categories, with instant search and "Was this article helpful?".
 
+Built to [the Ruvelo Five](https://ruvelo.github.io/#five): compact, correct, clear, complete, customisable.
+
 ## Quick start
 
 ```
@@ -164,6 +166,18 @@ php artisan vendor:publish --tag=help-center-views
 ```
 
 They land in `resources/views/vendor/help`. Styles live in `partials/styles.blade.php`; the small script that runs search suggestions and the feedback buttons is in `partials/scripts.blade.php`.
+
+**Translations.** Every string on the public pages, the feedback box and the widget comes from `lang/en/help.php`, read with `__('help::help.…')`. Publish it and copy `en` to your locale:
+
+```
+php artisan vendor:publish --tag=help-center-lang
+```
+
+The files land in `lang/vendor/help/{locale}/help.php`. The `headline`, `contact.label`, `contact.text` and `wiki.label` config keys default to `null`, which means "the translated default"; set them to pin one text in every language. The editor screens (Manage) are still English only.
+
+**Content Security Policy.** The inline `<style>` and `<script>` tags carry Laravel's Vite nonce (`Vite::useCspNonce()`) when you set one, and there are no inline event handlers: the delete confirmations use `data-hc-confirm`. A few elements still carry `style` attributes, so a policy with `style-src` needs `'unsafe-inline'` for attributes (`style-src-attr`).
+
+**Spam.** Guests can leave a short comment with a "No" vote. To catch bots, name a honeypot field: `'feedback' => ['honeypot' => 'website']`. It's hidden from people and screen readers; a post that fills it in is answered as usual and stored nowhere.
 
 ## Contextual help in your app
 
@@ -438,7 +452,7 @@ Article::factory()->uncategorised()->titled('Reset your password')->create();
 
 - PHP 8.3+
 - Laravel 12 or 13
-- Any database Laravel supports (tested on SQLite; plain SQL that also suits MySQL, MariaDB and Postgres)
+- Any database Laravel supports (CI runs the suite on SQLite, MySQL 8.4, MariaDB 11 and PostgreSQL 17)
 - Optional: [`laravel/mcp`](https://github.com/laravel/mcp) ^1.0 for the [MCP server](#use-it-from-ai-agents)
 - Optional: [`ruvelo/laravel-wiki`](https://github.com/Ruvelo/laravel-wiki) ^1.2 to [show wiki pages in the help center](#integrations) (1.3+ recommended: its private spaces and pages stay private)
 
@@ -462,11 +476,12 @@ php artisan vendor:publish --tag=help-center-config
 | `layout` | `null` | A view name to render inside your app's layout instead of the help center's own page |
 | `section` | `content` | The section of your layout the help center fills |
 | `contact.url` / `contact.email` | `null` (`HELP_CENTER_CONTACT_URL` / `_EMAIL`) | Where "Still need help?" sends people; with neither, the box is hidden |
-| `contact.label` / `contact.text` | `Contact us`, one sentence | The box's button and line of text |
+| `contact.label` / `contact.text` | `null` (translated: `Contact us`, one sentence) | The box's button and line of text |
 | `app.label` / `app.url` | `null` | A link back to your product in the header |
-| `headline` | `How can we help?` | The home page heading |
+| `headline` | `null` (translated: `How can we help?`) | The home page heading |
 | `popular` | `6` | Popular articles on the home page; `0` hides them |
 | `feedback.per_minute` | `20` | Votes and comments per visitor per minute |
+| `feedback.honeypot` | `null` | Name a hidden field (say `website`); feedback that fills it in is quietly dropped |
 | `table_prefix` | `help_` | Tables are `{prefix}categories`, `{prefix}articles`, `{prefix}feedback` and `{prefix}wiki_feedback` |
 | `run_migrations` | `true` | Set to `false` if you publish and manage the migration yourself (`--tag=help-center-migrations`) |
 | `per_page` | `20` | Page size for lists and search |
@@ -475,14 +490,14 @@ php artisan vendor:publish --tag=help-center-config
 | `api.prefix` | `api/help` | Where the JSON API lives |
 | `api.middleware` | `['api']` | Applied to every API route; reads are public |
 | `api.write_middleware` | `['auth:sanctum']` | Added to API writes, on top of the gate |
-| `mcp.enabled` | `false` (`HELP_CENTER_MCP`) | Turn on the [MCP server](#use-it-from-ai-agents); needs `laravel/mcp` |
+| `mcp.enabled` | `false` (`HELP_CENTER_MCP`) | Turn on the [MCP server](#use-it-from-ai-agents); needs `laravel/mcp` (without it, a warning is logged and nothing else happens) |
 | `mcp.path` | `mcp/help` | The MCP endpoint; `null` for stdio only |
 | `mcp.middleware` | `['api', 'auth:sanctum']` | Guards the endpoint. `['api', 'throttle:60,1']` makes it public (published articles only) |
 | `mcp.local` | `false` | Also serve over stdio: `php artisan mcp:start help-center` |
 | `mcp.allow_writes` | `false` (`HELP_CENTER_MCP_WRITES`) | Offer `write_article` to editors (the gate is always checked) |
 | `mcp.server` | `HelpCenterServer::class` | Your subclass, to add tools of your own |
 | `wiki.enabled` | `true` (`HELP_CENTER_WIKI`) | Show wiki pages listed in categories. Does nothing unless `ruvelo/laravel-wiki` is installed |
-| `wiki.label` | `From the wiki` | The heading over wiki pages in a category and in search results, and their chip |
+| `wiki.label` | `null` (translated: `From the wiki`) | The heading over wiki pages in a category and in search results, and their chip |
 | `wiki.link_back` | `true` | A "View in the wiki" link on each page, and a canonical URL pointing at the wiki |
 | `wiki.search` | `true` | Include listed wiki pages in search results and suggestions |
 | `wiki.require_public_wiki` | `true` | Show no wiki page at all while the wiki's own `middleware` needs a signed-in user (`auth…`). Set to `false` if the help center is private too |
@@ -490,6 +505,10 @@ php artisan vendor:publish --tag=help-center-config
 | `markdown.options` | `[]` | CommonMark options, merged over the defaults |
 
 ## Upgrading
+
+### From 1.2 to 1.3
+
+Nothing to change. English pages read the same. If you published the views, re-publish them (or copy the changes) to get translations, the CSP nonce and the honeypot field; old copies keep working. If you published the config, its `headline`, `contact.label`, `contact.text` and `wiki.label` keep your values and stay untranslated; set them to `null` to use the translations.
 
 ### From 1.2.0 to 1.2.1
 

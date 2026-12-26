@@ -103,7 +103,7 @@
             </form>
 
             @if ($article->exists)
-                <form method="post" action="{{ route('help.manage.articles.destroy', $article) }}" onsubmit="return confirm('Delete this article and its feedback? This can\'t be undone.')" class="hc-row" style="margin-top: 3rem">
+                <form method="post" action="{{ route('help.manage.articles.destroy', $article) }}" data-hc-confirm="Delete this article and its feedback? This can't be undone." class="hc-row" style="margin-top: 3rem">
                     @csrf
                     @method('delete')
                     <button type="submit" class="hc-btn--danger">Delete article</button>
@@ -112,7 +112,7 @@
         </main>
     </div>
 
-    <script>
+    <script @if (\Illuminate\Support\Facades\Vite::cspNonce()) nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}" @endif>
         // Live preview: re-render a moment after typing stops. Without
         // JavaScript the Preview button does the same with a round trip.
         (() => {

@@ -1,10 +1,24 @@
-<script>
+@php
+    $helpText = [
+        'suggestEmpty' => __('help::help.search.suggest_empty'),
+        'suggestAll' => __('help::help.search.suggest_all'),
+    ];
+@endphp
+<script @if (\Illuminate\Support\Facades\Vite::cspNonce()) nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}" @endif>
     // Progressive enhancement only: every feature here also works as a plain
     // link or form without JavaScript.
     (() => {
         const root = document.getElementById('help-center');
+        const text = @json($helpText);
         if (!root || root.dataset.enhanced) return;
         root.dataset.enhanced = '1';
+
+        // Ask before a destructive form posts (no inline handlers, so a strict CSP works).
+        root.querySelectorAll('form[data-hc-confirm]').forEach((form) => {
+            form.addEventListener('submit', (event) => {
+                if (!confirm(form.dataset.hcConfirm)) event.preventDefault();
+            });
+        });
 
         // A static demo can answer instead of the server (see demo/).
         const demo = window.HelpCenterDemo || null;
@@ -32,7 +46,7 @@
                 list.replaceChildren();
                 if (data.results.length === 0) {
                     const empty = el('p', 'hc-suggest-empty');
-                    empty.textContent = 'No articles match yet. Press Enter to search everything.';
+                    empty.textContent = text.suggestEmpty;
                     list.append(empty);
                 }
                 data.results.forEach((result, i) => {
@@ -50,7 +64,7 @@
                     all.href = data.all_url;
                     all.id = list.id + '-all';
                     all.setAttribute('role', 'option');
-                    all.textContent = 'See all results for “' + data.query + '”';
+                    all.textContent = text.suggestAll.replace(':query', data.query);
                     list.append(all);
                 }
                 list.hidden = false;

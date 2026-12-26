@@ -54,7 +54,7 @@
                             <a href="{{ route('help.categories.show', $category) }}">{{ $category->articles_count }} {{ \Illuminate\Support\Str::plural('article', $category->articles_count) }}</a>
                             <a href="{{ route('help.manage.articles.create', ['category' => $category->slug]) }}">Add an article</a>
                             @if ($category->articles_count === 0)
-                                <form method="post" action="{{ route('help.manage.categories.destroy', $category) }}" onsubmit="return confirm('Delete this category?')">
+                                <form method="post" action="{{ route('help.manage.categories.destroy', $category) }}" data-hc-confirm="Delete this category?">
                                     @csrf
                                     @method('delete')
                                     <button type="submit" class="hc-btn--danger hc-btn--small">Delete</button>

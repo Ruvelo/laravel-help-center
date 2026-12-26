@@ -71,11 +71,11 @@ class ComponentTest extends TestCase
 
         $html = Blade::render('<x-help::articles category="billing" /><x-help::articles category="billing" class="extra" />');
 
-        $this->assertSame(1, substr_count($html, '<style>'));
+        $this->assertSame(1, substr_count($html, '<style'));
         $this->assertSame(2, substr_count($html, '<aside class="hcw'));
         $this->assertStringContainsString('class="hcw extra"', $html);
         // Nothing global that could restyle the host page.
-        $css = Str::between($html, '<style>', '</style>');
+        $css = Str::between(Str::after($html, '<style'), '>', '</style>');
         preg_match_all('/(?:^|})\s*([^{}@]+)\{/', $css, $selectors);
         foreach ($selectors[1] as $selector) {
             foreach (explode(',', $selector) as $part) {
