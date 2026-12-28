@@ -35,7 +35,7 @@
             const close = () => { list.hidden = true; input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant'); active = -1; };
             const highlight = (index) => {
                 const items = options();
-                items.forEach((item, i) => item.classList.toggle('is-active', i === index));
+                items.forEach((item, i) => item.classList.toggle('hc-active', i === index));
                 active = index;
                 if (items[index]) input.setAttribute('aria-activedescendant', items[index].id);
                 else input.removeAttribute('aria-activedescendant');

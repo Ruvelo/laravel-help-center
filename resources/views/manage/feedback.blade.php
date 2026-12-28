@@ -22,18 +22,18 @@
                         <thead>
                             <tr>
                                 <th scope="col">Article</th>
-                                <th scope="col" class="num">Yes</th>
-                                <th scope="col" class="num">No</th>
-                                <th scope="col" class="num">Helpful</th>
+                                <th scope="col" class="hc-num">Yes</th>
+                                <th scope="col" class="hc-num">No</th>
+                                <th scope="col" class="hc-num">Helpful</th>
                             </tr>
                         </thead>
                         <tbody>
                             @foreach ($leastHelpful as $item)
                                 <tr>
                                     <td><a href="{{ route('help.manage.feedback', ['article' => $item->slug]) }}">{{ $item->title }}</a></td>
-                                    <td class="num">{{ $item->helpful_count }}</td>
-                                    <td class="num">{{ $item->not_helpful_count }}</td>
-                                    <td class="num">{{ $item->helpfulPercent() }}%</td>
+                                    <td class="hc-num">{{ $item->helpful_count }}</td>
+                                    <td class="hc-num">{{ $item->not_helpful_count }}</td>
+                                    <td class="hc-num">{{ $item->helpfulPercent() }}%</td>
                                 </tr>
                             @endforeach
                         </tbody>
@@ -82,16 +82,16 @@
                         <thead>
                             <tr>
                                 <th scope="col">Page</th>
-                                <th scope="col" class="num">Yes</th>
-                                <th scope="col" class="num">No</th>
+                                <th scope="col" class="hc-num">Yes</th>
+                                <th scope="col" class="hc-num">No</th>
                             </tr>
                         </thead>
                         <tbody>
                             @foreach ($wikiPages as $row)
                                 <tr>
                                     <td>{{ $row->page_slug }}</td>
-                                    <td class="num">{{ (int) $row->yes }}</td>
-                                    <td class="num">{{ (int) $row->no }}</td>
+                                    <td class="hc-num">{{ (int) $row->yes }}</td>
+                                    <td class="hc-num">{{ (int) $row->no }}</td>
                                 </tr>
                             @endforeach
                         </tbody>

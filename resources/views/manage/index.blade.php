@@ -60,9 +60,9 @@
                                 <th scope="col">Article</th>
                                 <th scope="col">Category</th>
                                 <th scope="col">Status</th>
-                                <th scope="col" class="num">Views</th>
-                                <th scope="col" class="num">Helpful</th>
-                                <th scope="col" class="num">Updated</th>
+                                <th scope="col" class="hc-num">Views</th>
+                                <th scope="col" class="hc-num">Helpful</th>
+                                <th scope="col" class="hc-num">Updated</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -77,8 +77,8 @@
                                             <span class="hc-chip hc-chip--draft">Draft</span>
                                         @endif
                                     </td>
-                                    <td class="num">{{ number_format($article->views) }}</td>
-                                    <td class="num">
+                                    <td class="hc-num">{{ number_format($article->views) }}</td>
+                                    <td class="hc-num">
                                         @if (($percent = $article->helpfulPercent()) !== null)
                                             <span class="hc-bar-meter" aria-hidden="true"><span style="width: {{ $percent }}%"></span></span>{{ $percent }}%
                                             <small class="hc-muted">({{ $article->helpful_count + $article->not_helpful_count }})</small>
@@ -86,7 +86,7 @@
                                             <span class="hc-muted">No votes</span>
                                         @endif
                                     </td>
-                                    <td class="num hc-muted"><time datetime="{{ $article->updated_at->toIso8601String() }}" title="{{ $article->updated_at->toDayDateTimeString() }}">{{ $article->updated_at->diffForHumans() }}</time></td>
+                                    <td class="hc-num hc-muted"><time datetime="{{ $article->updated_at->toIso8601String() }}" title="{{ $article->updated_at->toDayDateTimeString() }}">{{ $article->updated_at->diffForHumans() }}</time></td>
                                 </tr>
                             @endforeach
                         </tbody>

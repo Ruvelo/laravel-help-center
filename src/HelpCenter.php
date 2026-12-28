@@ -232,14 +232,41 @@ final class HelpCenter
     }
 
     /**
-     * The view every help center page extends: the package's own page, or
-     * a bridge into the host app's layout.
+     * The view every help center page extends. It is the package's own page,
+     * or a bridge into the host app's layout (help-center.layout.view).
      *
      * @internal
      */
     public static function layout(): string
     {
-        return config('help-center.layout') ? 'help::embedded' : 'help::layout';
+        // Views published before 1.4 bring their own embedded.blade.php, which
+        // reads 'layout' as a view name: hand it that shape, as before.
+        if (is_file(resource_path('views/vendor/help/embedded.blade.php'))) {
+            $layout = config('help-center.layout');
+            $view = is_array($layout) ? ($layout['view'] ?? null) : $layout;
+
+            if (! $view) {
+                return 'help::layout';
+            }
+
+            config([
+                'help-center.layout' => $view,
+                'help-center.section' => is_array($layout) ? ($layout['section'] ?? 'content') : config('help-center.section', 'content'),
+            ]);
+
+            return 'help::embedded';
+        }
+
+        // A config published before 1.4: 'layout' => 'layouts.app' and a separate 'section'.
+        if (! is_array($layout = config('help-center.layout'))) {
+            config(['help-center.layout' => [
+                'view' => $layout,
+                'section' => config('help-center.section', 'content'),
+                'head_section' => null,
+            ]]);
+        }
+
+        return 'help::layout';
     }
 
     /**

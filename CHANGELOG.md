@@ -6,6 +6,17 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-28
+
+### Added
+
+- The help center can sit inside your own layout, in your colours, with no views to publish: `HELP_CENTER_LAYOUT` and `HELP_CENTER_SECTION` (or the shared `RUVELO_LAYOUT` and `RUVELO_SECTION`) name your layout and its section, `HELP_CENTER_HEAD_SECTION` puts the styles and head tags in your `<head>`, and the `--ruvelo-*` CSS variables carry your colours, font and radius. An editor page your layout fails to render falls back to the help center's own. The `<x-help::articles>` widget takes the same colours. Without them nothing changes.
+
+### Changed
+
+- `layout` and `section` in the config are now `layout.view` and `layout.section`. A config published before keeps working as it is.
+- The last classes without the `hc-` prefix are renamed (`num`, `is-sub`, `is-active` are now `hc-num`, `hc-sub`, `hc-active`), and the help center's own page is `help::standalone`, with `help::layout` choosing between it and yours. Views you published keep working as they were, inside your layout too (their own `embedded.blade.php` is used); to use the new settings with them, publish them again.
+
 ## [1.3.0] - 2026-12-26
 
 ### Fixed
@@ -85,7 +96,8 @@ First release.
 - Renders standalone or inside the host app's layout (`layout` and `section` config), with styles scoped under `.hc`.
 - Ruvelo house style UI: light and dark, no build step, themable through `--help-*` CSS variables.
 
-[Unreleased]: https://github.com/Ruvelo/laravel-help-center/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/Ruvelo/laravel-help-center/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/Ruvelo/laravel-help-center/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/Ruvelo/laravel-help-center/compare/v1.2.1...v1.3.0
 [1.2.1]: https://github.com/Ruvelo/laravel-help-center/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/Ruvelo/laravel-help-center/compare/v1.1.0...v1.2.0

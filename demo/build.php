@@ -168,7 +168,7 @@ $write = function (string $root, string $path, string $html, bool $withBanner = 
         $html = preg_replace('/<\/head>/', $demoScript.'</head>', $html, 1) ?? $html;
     }
     if ($withBanner) {
-        $html = preg_replace('/<body( class="hc")?>/', '$0'.$banner, $html, 1) ?? $html;
+        $html = preg_replace('/<body( class="[^"]*")?>/', '$0'.$banner, $html, 1) ?? $html;
     }
     $file = $root.'/'.($path === '' ? '' : rawurldecode($path).'/').'index.html';
     is_dir(dirname($file)) || mkdir(dirname($file), 0777, true);

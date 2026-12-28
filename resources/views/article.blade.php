@@ -66,7 +66,7 @@
                 <h2>{{ __('help::help.layout.on_this_page') }}</h2>
                 <ul>
                     @foreach ($outline as $heading)
-                        <li @class(['is-sub' => $heading['level'] === 3])><a href="#{{ $heading['id'] }}">{{ $heading['text'] }}</a></li>
+                        <li @class(['hc-sub' => $heading['level'] === 3])><a href="#{{ $heading['id'] }}">{{ $heading['text'] }}</a></li>
                     @endforeach
                 </ul>
             </aside>

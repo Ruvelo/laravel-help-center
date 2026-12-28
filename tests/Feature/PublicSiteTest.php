@@ -67,7 +67,7 @@ class PublicSiteTest extends TestCase
             // The menu marks the current article.
             ->assertSee('href="'.route('help.articles.show', 'download-an-invoice').'" aria-current="page"', false)
             // The outline.
-            ->assertSeeInOrder(['On this page', 'href="#content-from-the-dashboard"', 'class="is-sub"', 'On mobile', 'By email'], false)
+            ->assertSeeInOrder(['On this page', 'href="#content-from-the-dashboard"', 'class="hc-sub"', 'On mobile', 'By email'], false)
             // Feedback, related, contact.
             ->assertSee('Was this article helpful?')
             ->assertSeeInOrder(['Related articles', 'Refunds'], false);
@@ -156,8 +156,9 @@ class PublicSiteTest extends TestCase
         $this->assertSame(2, substr_count($html, 'href="'.route('help.articles.show', 'old-title').'"'));
     }
 
-    public function test_it_can_render_inside_the_host_apps_layout(): void
+    public function test_a_layout_set_the_1_x_way_still_works(): void
     {
+        // 'layout' and 'section' as plain values, from a config published before 1.4.
         View::addNamespace('host', __DIR__.'/../Fixtures/views');
         config(['help-center.layout' => 'host::app', 'help-center.section' => 'main']);
 
