@@ -43,19 +43,24 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Layout
+    | Your layout
     |--------------------------------------------------------------------------
     |
-    | null uses the help center's own page. Set a view name (e.g.
-    | 'layouts.app') to render inside your app's layout instead: the help
-    | center fills the `section` you name, and pushes its <head> tags (title
-    | aside) to a `help-head` stack if your layout has one.
+    | By default the help center is a page of its own. Name one of your
+    | layouts (e.g. `layouts.app`) and it sits inside that layout's
+    | `section`, under your header and above your footer. Its styles and
+    | <head> tags go in `head_section` if you name one, else the styles go at
+    | the top of the help center and the tags to a `help-head` stack. It
+    | takes your colours from the --ruvelo-* CSS variables (see the README).
+    | The RUVELO_* settings are shared by every Ruvelo package with pages.
     |
     */
 
-    'layout' => null,
-
-    'section' => 'content',
+    'layout' => [
+        'view' => env('HELP_CENTER_LAYOUT', env('RUVELO_LAYOUT')),
+        'section' => env('HELP_CENTER_SECTION', env('RUVELO_SECTION', 'content')),
+        'head_section' => env('HELP_CENTER_HEAD_SECTION', env('RUVELO_HEAD_SECTION')),
+    ],
 
     /*
     |--------------------------------------------------------------------------

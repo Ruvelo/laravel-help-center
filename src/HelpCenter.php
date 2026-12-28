@@ -232,14 +232,23 @@ final class HelpCenter
     }
 
     /**
-     * The view every help center page extends: the package's own page, or
-     * a bridge into the host app's layout.
+     * The view every help center page extends. It is the package's own page,
+     * or a bridge into the host app's layout (help-center.layout.view).
      *
      * @internal
      */
     public static function layout(): string
     {
-        return config('help-center.layout') ? 'help::embedded' : 'help::layout';
+        // A config published before 1.4: 'layout' => 'layouts.app' and a separate 'section'.
+        if (! is_array($layout = config('help-center.layout'))) {
+            config(['help-center.layout' => [
+                'view' => $layout,
+                'section' => config('help-center.section', 'content'),
+                'head_section' => null,
+            ]]);
+        }
+
+        return 'help::layout';
     }
 
     /**

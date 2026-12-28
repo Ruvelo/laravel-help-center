@@ -148,24 +148,37 @@ To make the whole help center private, wrap every route in `auth` through the co
 
 ## Making it look like your app
 
-**Inside your layout.** Set `layout` to one of your views and the help center renders inside it, filling the section named by `section`:
-
-```php
-'layout' => 'layouts.app',   // resources/views/layouts/app.blade.php
-'section' => 'content',      // where it calls @yield('content')
-```
-
-The help center's meta description, canonical link and `robots` tag are pushed to a `help-head` stack; add `@stack('help-head')` to your layout's `<head>` to keep them. The page title is in the `title` section if you want it. All styles are scoped under `.hc`, so nothing leaks into your pages.
-
-**Colours.** Every colour is a CSS variable (`--help-accent`, `--help-bg`, `--help-ink` and friends), set on `.hc`. Override them in your own stylesheet.
-
-**The views.** They're plain Blade. Publish them and edit as you like:
+Two lines in `.env` put the help center inside your own layout, under your header and above your footer:
 
 ```
-php artisan vendor:publish --tag=help-center-views
+HELP_CENTER_LAYOUT=layouts.app
+HELP_CENTER_SECTION=content
 ```
 
-They land in `resources/views/vendor/help`. Styles live in `partials/styles.blade.php`; the small script that runs search suggestions and the feedback buttons is in `partials/scripts.blade.php`.
+`HELP_CENTER_LAYOUT` is your Blade layout and `HELP_CENTER_SECTION` the section it prints the page in (`content` by default). Page titles go in your layout's `title` section. The styles are printed at the top of the help center, and the meta description, canonical link and `robots` tag are pushed to a `help-head` stack (add `@stack('help-head')` to your `<head>` to keep them). Set `HELP_CENTER_HEAD_SECTION=head` to put both in your layout's `<head>` section instead.
+
+Then give it your colours, once, in your own CSS:
+
+```css
+:root {
+    --ruvelo-bg: var(--your-background);
+    --ruvelo-ink: var(--your-text);
+    --ruvelo-line: var(--your-borders);
+    --ruvelo-muted: var(--your-secondary-text);
+    --ruvelo-accent: var(--your-brand);
+    --ruvelo-on-accent: #fff;            /* text on the accent */
+    --ruvelo-font: var(--your-font);
+    --ruvelo-mono: var(--your-code-font);
+    --ruvelo-radius: 10px;
+    --ruvelo-sticky-top: 76px;           /* height of a sticky header, if you have one */
+}
+```
+
+Point them at your own variables and the help center follows your dark mode, whatever switches it. Every one is optional; the rest of the shades are worked out from them. The `<x-help::articles>` widget takes the same colours, font and radius. The help center doesn't change your page: its rules only apply inside `.ruvelo-help-center` and every class starts with `hc-`, so your own styles for common names don't reach it.
+
+These settings are shared by every Ruvelo package with pages: `RUVELO_LAYOUT`, `RUVELO_SECTION` and `RUVELO_HEAD_SECTION` work for all of them, and the `HELP_CENTER_*` ones override them for the help center alone. Nothing is copied into your app, so updates keep working. If your layout fails to render an editor page, that page is shown on its own instead, so the editor still opens.
+
+Without `HELP_CENTER_LAYOUT` the help center is a page of its own in the Ruvelo house style, light or dark with the system. To change it beyond that, publish the views (`php artisan vendor:publish --tag=help-center-views`) and edit them in `resources/views/vendor/help`; you then keep them up to date yourself. Styles live in `partials/styles.blade.php`; the small script that runs search suggestions and the feedback buttons is in `partials/scripts.blade.php`.
 
 **Translations.** Every string on the public pages, the feedback box and the widget comes from `lang/en/help.php`, read with `__('help::help.…')`. Publish it and copy `en` to your locale:
 

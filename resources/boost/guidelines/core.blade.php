@@ -70,7 +70,7 @@ Prefer `help:import` from a folder of Markdown (kept in git) over seeders that w
 
 ### Configuration
 
-`config/help-center.php` (publish with `--tag=help-center-config`): `path`, `middleware`, `layout`/`section` (render inside the app's layout), `contact`, `api.*` (JSON API, off by default), `mcp.*` (MCP server for AI agents, off by default; needs laravel/mcp), `table_prefix` (default `help_`), `markdown.*`. Add Markdown extensions with `HelpCenter::extendMarkdown(fn ($environment) => ...)` in a service provider.
+`config/help-center.php` (publish with `--tag=help-center-config`): `path`, `middleware`, `layout.view`/`layout.section`/`layout.head_section` (render inside the app's layout; env `HELP_CENTER_LAYOUT` or the shared `RUVELO_LAYOUT`, colours from the `--ruvelo-*` CSS variables), `contact`, `api.*` (JSON API, off by default), `mcp.*` (MCP server for AI agents, off by default; needs laravel/mcp), `table_prefix` (default `help_`), `markdown.*`. Add Markdown extensions with `HelpCenter::extendMarkdown(fn ($environment) => ...)` in a service provider.
 
 ### MCP server (optional)
 

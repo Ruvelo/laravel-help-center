@@ -1,14 +1,14 @@
-{{-- Self-contained: every class starts with hcw-, and the styles are included once per page. --}}
+{{-- Self-contained: every class starts with hcw-, and the styles are included once per page. Your site's --ruvelo-* variables win when you set them (see the README). --}}
 @once
     <style @if (\Illuminate\Support\Facades\Vite::cspNonce()) nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}" @endif>
-        .hcw { --hcw-bg: #ffffff; --hcw-line: #e4e4ef; --hcw-ink: #16162a; --hcw-text-2: #4b4b63; --hcw-text-3: #74748b; --hcw-accent: #3d4eff; --hcw-accent-ink: #2b38d6; --hcw-accent-soft: #eef0ff;
-            font: 15px/1.5 "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji"; color: var(--hcw-ink); background: var(--hcw-bg); border: 1px solid var(--hcw-line); border-radius: 14px; padding: 1rem 1.1rem .6rem; box-sizing: border-box; }
+        .hcw { --hcw-bg: var(--ruvelo-bg, #ffffff); --hcw-line: var(--ruvelo-line, #e4e4ef); --hcw-ink: var(--ruvelo-ink, #16162a); --hcw-text-2: var(--ruvelo-muted, #4b4b63); --hcw-text-3: var(--ruvelo-muted, #74748b); --hcw-accent: var(--ruvelo-accent, #3d4eff); --hcw-accent-ink: var(--ruvelo-accent, #2b38d6); --hcw-accent-soft: color-mix(in srgb, var(--hcw-accent) 9%, var(--hcw-bg));
+            font: 15px/1.5 var(--ruvelo-font, "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji"); color: var(--hcw-ink); background: var(--hcw-bg); border: 1px solid var(--hcw-line); border-radius: calc(var(--ruvelo-radius, 8px) * 1.75); padding: 1rem 1.1rem .6rem; box-sizing: border-box; }
         @media (prefers-color-scheme: dark) {
-            .hcw { --hcw-bg: #171725; --hcw-line: #2a2a3f; --hcw-ink: #f1f1f8; --hcw-text-2: #b6b6cc; --hcw-text-3: #8787a3; --hcw-accent: #8f9bff; --hcw-accent-ink: #b3bbff; --hcw-accent-soft: #1e2150; }
+            .hcw { --hcw-bg: var(--ruvelo-bg, #171725); --hcw-line: var(--ruvelo-line, #2a2a3f); --hcw-ink: var(--ruvelo-ink, #f1f1f8); --hcw-text-2: var(--ruvelo-muted, #b6b6cc); --hcw-text-3: var(--ruvelo-muted, #8787a3); --hcw-accent: var(--ruvelo-accent, #8f9bff); --hcw-accent-ink: var(--ruvelo-accent, #b3bbff); }
         }
         .hcw *, .hcw *::before, .hcw *::after { box-sizing: border-box; }
         .hcw-head { display: flex; align-items: center; gap: .55rem; margin: 0 0 .5rem; font-size: .8rem; font-weight: 600; color: var(--hcw-accent-ink); letter-spacing: 0; }
-        .hcw-icon { display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 8px; background: var(--hcw-accent-soft); font-size: .9rem; line-height: 1; flex: none; }
+        .hcw-icon { display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: var(--ruvelo-radius, 8px); background: var(--hcw-accent-soft); font-size: .9rem; line-height: 1; flex: none; }
         .hcw-list { list-style: none; margin: 0; padding: 0; }
         .hcw-list li { border-top: 1px solid var(--hcw-line); }
         .hcw-list li:first-child { border-top: 0; }
