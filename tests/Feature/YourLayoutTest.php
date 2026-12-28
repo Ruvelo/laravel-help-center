@@ -60,6 +60,25 @@ final class YourLayoutTest extends TestCase
             ->assertSeeInOrder(["The site's header", 'ruvelo-help-center--embedded', 'How can we help?', "The site's footer"], false);
     }
 
+    public function test_views_published_before_keep_their_embedded_page(): void
+    {
+        $dir = resource_path('views/vendor/help');
+        @mkdir($dir, 0777, true);
+        file_put_contents($dir.'/embedded.blade.php', "@extends(config('help-center.layout'))\n@section(config('help-center.section', 'content'))<p>Old published frame</p>@endsection\n");
+        $this->app['view']->prependNamespace('help', $dir); // as loadViewsFrom does when the folder exists at boot
+
+        $this->article('Refunds', 'Ask **us**.');
+
+        try {
+            $this->get('/help/articles/refunds')->assertOk()->assertDontSee('Old published frame');
+
+            config(['help-center.layout' => ['view' => 'site', 'section' => 'content', 'head_section' => null]]);
+            $this->get('/help/articles/refunds')->assertOk()->assertSeeInOrder(["The site's header", 'Old published frame', "The site's footer"]);
+        } finally {
+            @unlink($dir.'/embedded.blade.php');
+        }
+    }
+
     public function test_the_shared_ruvelo_settings_work_and_help_center_ones_win(): void
     {
         $this->assertSame('content', config('help-center.layout.section'));

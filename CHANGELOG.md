@@ -13,7 +13,7 @@ All notable changes to this project are documented here. The format follows
 ### Changed
 
 - `layout` and `section` in the config are now `layout.view` and `layout.section`. A config published before keeps working as it is.
-- The last classes without the `hc-` prefix are renamed (`num`, `is-sub`, `is-active` are now `hc-num`, `hc-sub`, `hc-active`), and the help center's own page is `help::standalone`, with `help::layout` choosing between it and yours. Views you published keep working as a page of their own, with their own copy of the styles; to use them inside your layout, publish them again.
+- The last classes without the `hc-` prefix are renamed (`num`, `is-sub`, `is-active` are now `hc-num`, `hc-sub`, `hc-active`), and the help center's own page is `help::standalone`, with `help::layout` choosing between it and yours. Views you published keep working as they were, inside your layout too (their own `embedded.blade.php` is used); to use the new settings with them, publish them again.
 
 ## [1.3.0] - 2026-12-26
 
